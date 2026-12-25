@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3E5C43">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="YOEC Sign-Up">
+<link rel="manifest" href="manifest-kiosk.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>YOEC Group Sign-Up</title>
+<style>@font-face{font-family:Quicksand;font-weight:600;font-display:swap;src:url(quicksand-latin-600-normal.woff2) format("woff2")}@font-face{font-family:Quicksand;font-weight:700;font-display:swap;src:url(quicksand-latin-700-normal.woff2) format("woff2")}</style>
+<style>
+/* YOEC App Design Guide (Google version): warm page, white/cream cards, green + gold, red pills only. iPad kiosk first (820–1180px), single column on phones. One light look by choice (brand). */
+:root{
+  --green:#3E5C43; --green-dk:#2F4733; --gold:#E3AE3B; --gold-dark:#B8862A; --red:#B5533F;
+  --cream:#FBF5E6; --cream2:#FBF3E2; --page:#F4EFE3; --white:#FFFFFF;
+  --ink:#2F2A20; --muted:#5A4A2E; --soft:#E8EFE9; --line:#E6DCC6;
+  --font:'Quicksand','Trebuchet MS',system-ui,sans-serif;
+  --he:'Times New Roman','DejaVu Serif',serif;
+  --r:20px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{background:var(--page);color:var(--ink);font-family:var(--font);font-weight:600;font-size:18px;line-height:1.4;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
+input{-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.app{max-width:1180px;margin:0 auto;padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px));padding-block:0 32px;display:flex;flex-direction:column;min-height:100vh}
+
+/* header */
+header{position:relative;display:flex;justify-content:center;padding-block:18px 6px}
+.bh{position:absolute;top:16px;right:0;font-family:var(--he);font-size:22px;color:var(--green);direction:rtl}
+.logo{border:0;background:transparent;padding:0;display:block}
+.logo img{height:130px;width:auto;display:block;border-radius:16px}
+.logo .fb{font-weight:700;font-size:28px;color:var(--green);line-height:88px}
+
+main{flex:1;display:flex;flex-direction:column;gap:22px;padding-top:10px}
+.titlebar{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+h1,h2{margin:0;color:var(--green);font-weight:700;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(34px,4.6vw,52px)}
+h2{font-size:clamp(28px,3.6vw,40px)}
+.pill{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:15px;letter-spacing:2px;text-transform:uppercase;border-radius:999px;padding:6px 18px;line-height:1.3}
+.pill.gold{background:var(--gold);color:var(--ink)}
+.pill.green{background:var(--green)}
+.lead{margin:0;color:var(--muted);font-size:20px;max-width:640px;text-wrap:balance}
+
+/* group cards */
+/* equal cards; an unfinished last row is centered */
+.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:22px}
+.grid > .card{flex:0 0 calc((100% - 44px) / 3);min-width:0}
+@media (max-width:999px){.grid > .card{flex-basis:calc((100% - 22px) / 2)}}
+@media (max-width:640px){.grid > .card{flex-basis:100%}}
+.card{all:unset;box-sizing:border-box;cursor:pointer;background:var(--white);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 0 rgba(62,92,67,.08),0 10px 24px -14px rgba(47,42,32,.35);transition:transform .12s ease}
+.card:active{transform:scale(.985)}
+.card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.card .ph{aspect-ratio:2/1;width:100%;object-fit:cover;display:block;background:var(--cream)}
+.card .bd{padding:18px 22px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card .nm{font-size:24px;font-weight:700;color:var(--green);line-height:1.15;min-height:2.3em}
+.card .who{font-size:16px;color:var(--muted)}
+.card .ft{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px}
+.chip{font-size:15px;font-weight:700;background:var(--cream);color:var(--muted);border-radius:999px;padding:6px 12px}
+.spot{font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;border-radius:999px;padding:6px 12px;background:var(--soft);color:var(--green)}
+.spot.low,.spot.full{background:var(--red);color:#fff}
+.spot.soon{background:var(--gold);color:var(--ink)}
+.desc{display:flex;flex-direction:column;gap:12px}
+.desc p{margin:0;font-size:19px;line-height:1.5}
+.go{font-weight:700;color:var(--green);display:flex;align-items:center;gap:4px;font-size:17px}
+.go svg{width:20px;height:20px}
+
+.note{background:var(--cream);border-left:10px solid var(--gold);border-radius:16px;padding:16px 22px;font-size:18px;line-height:1.4}
+.note b{color:var(--gold-dark)}
+
+/* detail */
+.back{all:unset;cursor:pointer;align-self:flex-start;display:flex;align-items:center;gap:6px;color:var(--green);font-weight:700;font-size:18px;padding:10px 14px 10px 6px;border-radius:12px;min-height:48px;box-sizing:border-box}
+.back svg{width:24px;height:24px}
+.back:focus-visible{outline:3px solid var(--gold)}
+.detail{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:26px;align-items:start}
+.panel{background:var(--white);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:18px}
+.bigph{width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:var(--r);display:block;background:var(--cream)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile{background:var(--cream);border-radius:var(--r);padding:16px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:112px}
+.tile .n{font-size:40px;font-weight:700;color:var(--green);line-height:1;font-variant-numeric:tabular-nums}
+.tile .w{font-size:22px;font-weight:700;color:var(--green);line-height:1.15}
+.tile .l{font-size:15px;color:var(--muted);margin-top:6px;font-weight:700}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;margin:0;font-size:18px}
+.dl dt{color:var(--gold-dark);font-weight:700;font-size:14px;letter-spacing:1.5px;text-transform:uppercase;padding-top:3px}
+.dl dd{margin:0}
+.cta{background:var(--green);color:#fff;border-radius:26px;padding:28px 26px;display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center}
+.cta .big{font-size:30px;font-weight:700;line-height:1.15}
+.cta .big span{color:var(--gold)}
+.cta p{margin:0;color:var(--soft);font-size:17px}
+.limit{background:#fff;color:var(--red);font-weight:700;border-radius:999px;padding:6px 18px;font-size:16px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;padding:14px 28px;border-radius:12px;background:var(--green);color:#fff;font-weight:700;font-size:22px;text-align:center;width:100%}
+.btn:active{background:var(--green-dk)}
+.btn.white{background:#fff;color:var(--green)}
+.btn.white:active{background:var(--cream)}
+.btn.outline{background:transparent;border:3px solid var(--green);color:var(--green)}
+.btn[disabled]{background:var(--line);color:var(--muted);cursor:not-allowed}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.steps{display:flex;flex-direction:column;gap:10px;text-align:left;width:100%}
+.steps div{display:flex;gap:12px;align-items:center;font-size:17px;color:#fff}
+.steps b{flex:none;width:32px;height:32px;border-radius:50%;background:var(--gold);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:16px}
+
+/* who are you */
+.shiurs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.seg{border:3px solid var(--green);background:var(--white);color:var(--green);border-radius:16px;min-height:72px;font-weight:700;font-size:22px}
+.seg[aria-pressed="true"]{background:var(--green);color:#fff}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.name{background:var(--white);border:2px solid var(--line);border-radius:14px;min-height:64px;padding:10px 14px;font-weight:700;font-size:19px;color:var(--ink);text-align:left}
+.name:active{background:var(--cream);border-color:var(--gold)}
+.notme{text-align:center;color:var(--muted);font-size:16px}
+
+/* code pad */
+.codebox{max-width:440px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px;align-items:center;text-align:center}
+.dots{display:flex;gap:16px}
+.dots i{width:22px;height:22px;border-radius:50%;border:3px solid var(--green)}
+.dots i.on{background:var(--green)}
+.pad{display:grid;grid-template-columns:repeat(3,96px);gap:14px}
+.pad button{height:76px;border-radius:16px;border:2px solid var(--line);background:var(--white);font-weight:700;font-size:30px;color:var(--green)}
+.pad button:active{background:var(--cream)}
+.pad .del svg{width:28px;height:28px}
+.err{background:#fff;border:2px solid var(--red);color:var(--red);font-weight:700;border-radius:14px;padding:12px 18px;font-size:17px}
+
+/* typed form (only when no class list) */
+form.panel{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.field{display:flex;flex-direction:column;gap:8px;min-width:0}
+.field.full,.sect,.err,.actions{grid-column:1/-1}
+.field label{font-size:14px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold-dark)}
+.field input{font:inherit;font-weight:700;font-size:21px;padding:14px 16px;border:2px solid var(--line);border-radius:12px;background:var(--white);color:var(--ink);min-height:60px;width:100%}
+.field input:focus{border-color:var(--green);outline:none;box-shadow:0 0 0 3px var(--soft)}
+.hint{font-size:15px;color:var(--muted)}
+.sect{font-size:22px;font-weight:700;color:var(--green);border-top:2px solid var(--line);padding-top:16px}
+.sect:first-child{border-top:0;padding-top:0}
+
+/* done */
+.done{max-width:760px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.count{color:var(--muted);text-align:center;font-size:16px}
+
+/* office */
+.ohead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{border:2px solid var(--line);background:var(--white);border-radius:999px;padding:9px 16px;font-weight:700;font-size:16px;display:flex;gap:8px;align-items:center;min-height:44px}
+.tab[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.tab .n{font-variant-numeric:tabular-nums;opacity:.8}
+.sm{border:2px solid var(--green);background:var(--white);color:var(--green);border-radius:10px;padding:8px 14px;font-weight:700;font-size:15px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.sm.solid{background:var(--green);color:#fff}
+.sm.ghost{border-color:var(--line);color:var(--muted)}
+.sm.warn{border-color:var(--line);color:var(--red)}
+.sm svg{width:18px;height:18px}
+.rows{display:flex;flex-direction:column;gap:12px}
+.row{background:var(--white);border-radius:16px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:12px 20px}
+.row .st{font-weight:700;font-size:21px;color:var(--green)}
+.row .meta{font-size:15px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;border-radius:999px;padding:4px 10px;background:var(--cream);color:var(--muted)}
+.tag.red{background:var(--red);color:#fff}
+.tag.green{background:var(--green);color:#fff}
+.tag.gold{background:var(--gold);color:var(--ink)}
+.parent{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);-webkit-user-select:text;user-select:text}
+.parent:last-child{border-bottom:0}
+.parent .who{flex:1 1 180px;min-width:0;font-size:15px}
+.parent .who b{display:block;font-size:16px}
+.parent .who span{overflow-wrap:anywhere;color:var(--muted)}
+.rowbtns{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;border-top:1px solid var(--line);padding-top:12px}
+.grp{background:var(--white);border-radius:16px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.switch{display:flex;align-items:center;gap:10px;font-weight:700}
+.switch input{width:26px;height:26px;accent-color:var(--green)}
+.empty{background:var(--white);border:2px dashed var(--line);border-radius:var(--r);padding:36px;text-align:center;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:700;padding:12px 22px;border-radius:999px;z-index:20}
+
+footer{margin-top:28px;background:var(--green);border-radius:var(--r);padding:16px 20px;text-align:center}
+footer .t{color:var(--gold);font-weight:700;letter-spacing:3px;font-size:15px}
+footer .s{color:var(--soft);font-size:14px;margin-top:2px}
+
+/* iPad portrait and smaller */
+@media (max-width:900px){
+  .detail{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .app{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .logo img{height:100px}.logo .fb{line-height:100px}
+  form.panel{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr}
+  .tiles .n{font-size:32px}.tiles .w{font-size:18px}
+  .pad{grid-template-columns:repeat(3,80px)}
+}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+
+<style>
+#dlbar{position:sticky;top:0;z-index:50;background:#B5533F;color:#fff;box-shadow:0 6px 18px -8px rgba(0,0,0,.45);border-bottom:5px solid #E3AE3B}
+#dlbar[hidden]{display:none}
+.dl-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:16px;padding:14px 24px;text-align:left}
+.dl-ic{font-size:40px;line-height:1;animation:dlp 1.6s ease-in-out infinite}
+.dl-big{font-size:28px;font-weight:700;line-height:1.15}
+.dl-small{font-size:18px;color:#FBE3DC;margin-top:3px}
+@keyframes dlp{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+@media (max-width:640px){.dl-big{font-size:20px}.dl-small{font-size:15px}.dl-ic{font-size:30px}}
+@media (prefers-reduced-motion:reduce){.dl-ic{animation:none}}
+</style>
+</head>
+<body>
+<div id="dlbar" role="status" hidden></div>
+<div class="app">
+  <header>
+    <span class="bh" lang="he">ב״ה</span>
+    <button class="logo" id="logo" type="button" aria-label="YOEC Extracurricular, back to start"><img id="logoImg" src="logo.png" alt="YOEC Extracurricular"></button>
+  </header>
+  <main id="app" aria-live="polite"><div class="empty">Loading…</div></main>
+  <footer><div class="t">YOEC EXTRACURRICULAR</div><div class="s">Yeshiva Ohr Elchonon Chabad · Gym · Library · Lounge · Groups</div></footer>
+</div>
+<script>
+(() => {
+'use strict';
+const SHIURIM = ['Shiur Alef','Shiur Beis','Shiur Gimmel'];
+window.__boot = (() => { try { return JSON.parse(localStorage.getItem('yoecKiosk') || 'null'); } catch (e) { return null; } })();
+const IDLE_MS = 30000, DONE_MS = 25000, MAX_TRIES = 3, REFRESH_MS = 120000;
+const S = { view:'home', activity:null, shiur:'', who:null, tries:0, form:{}, error:'', last:null, groups:[], roster:{}, settings:{}, loaded:false, failed:false, busy:false };
+let idleT = null, doneT = null, doneTick = null;
+const $app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeImg = u => (typeof u === 'string' && (u.startsWith('https://') || u.startsWith('data:image/'))) ? u : '';
+const digits = p => String(p||'').replace(/\D/g,'');
+const firstName = n => (String(n||'').trim().split(/\s+/)[0]) || '';
+const okEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+const I = {
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+  next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>'
+};
+function toast(msg){ const t = document.createElement('div'); t.className='toast'; t.setAttribute('role','status'); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2800); }
+const API = "https://script.google.com/macros/s/AKfycbyOcBXu3t83guRHCaLwcRc4m6u7O0gXnRzRB1zK9wtuJ4_npG7stK20A9OtkTLMN6pg/exec";
+const call = (fn, ...args) => fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({fn, args})})
+  .then(r => { if (!r.ok) throw new Error('Network error'); return r.json(); })
+  .then(j => { if (!j.ok) throw new Error(j.error || 'Error'); return j.data; });
+const store = {get(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }, del(k){ try { localStorage.removeItem(k); } catch (e) {} }};
+
+
+function updateDeadline(){
+  const el = document.getElementById('dlbar'); if (!el) return;
+  const dl = S.settings && S.settings.deadline;
+  const hide = () => { el.hidden = true; el.innerHTML = ''; };
+  if (!dl) return hide();
+  const p = dl.split('-').map(Number), end = new Date(p[0], p[1] - 1, p[2]), now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((end - today) / 86400000);
+  if (days < 0) return hide();
+  const wd = end.toLocaleDateString('en-US', {weekday: 'long'}), md = end.toLocaleDateString('en-US', {month: 'short', day: 'numeric'});
+  const big = S.settings.deadlineMsg || (days === 0 ? 'TONIGHT is the last night to sign up!' : days === 1 ? 'Final days! Sign-up closes tomorrow night (' + wd + ')' : 'Final days to sign up! Closes ' + wd + ' night, ' + md);
+  const small = days === 0 ? 'Ask your parents to sign you up tonight!' : days === 1 ? 'Ask your parents to sign you up now \u2013 sign-up closes tomorrow night' : 'Only ' + days + ' days left \u2013 ask your parents to sign you up';
+  el.innerHTML = '<div class="dl-in"><span class="dl-ic" aria-hidden="true">\u23F0</span><div><div class="dl-big">' + esc(big) + '</div><div class="dl-small">' + esc(small) + '</div></div></div>';
+  el.hidden = false;
+}
+setInterval(updateDeadline, 600000);
+function load(){
+  const bp = window.__boot; window.__boot = null;
+  if (bp) apply(bp);
+  return call('getKiosk').then(d => { store.set('yoecKiosk', JSON.stringify(d)); apply(d); }).catch(() => { if (!S.loaded) { S.failed = true; if (S.view === 'home') render(); } });
+}
+function apply(d){ {
+    S.groups = d.groups || []; S.roster = d.roster || {}; S.settings = d.settings || {}; S.loaded = true; S.failed = false; updateDeadline();
+    const lg = document.getElementById('logoImg'); if (S.settings.logo && lg && lg.getAttribute('src') !== S.settings.logo) lg.src = S.settings.logo;
+    if (['home','detail','who'].includes(S.view)) render();
+  }
+}
+setInterval(() => { if (S.view === 'home') load(); }, REFRESH_MS);
+
+function spotInfo(a){
+  if (a.soon) return {label:'Coming soon', cls:'soon', full:false, soon:true};
+  if (a.spotsLeft === null || a.spotsLeft === undefined) return {label:'Sign-up open', cls:'', full:false};
+  if (a.spotsLeft <= 0) return {label: a.waitlist ? 'Full – waiting list' : 'Full', cls:'full', full:true};
+  if (a.spotsLeft <= 3) return {label: a.spotsLeft === 1 ? '1 spot left' : a.spotsLeft + ' spots left', cls:'low', full:false};
+  return {label:'Spots are limited', cls:'', full:false};
+}
+const cur = () => S.groups.find(a => a.id === S.activity);
+function poke(){ clearTimeout(idleT); if (!['home','done'].includes(S.view)) idleT = setTimeout(() => go('home'), IDLE_MS); }
+['pointerdown','keydown','input','scroll','touchmove'].forEach(e => document.addEventListener(e, poke, {passive:true}));
+function go(view, extra){
+  clearTimeout(doneT); clearInterval(doneTick);
+  if (view === 'home') { Object.assign(S, {activity:null, shiur:'', who:null, tries:0, form:{}, error:''}); load(); }
+  Object.assign(S, extra || {}, {view}); render(); poke(); window.scrollTo(0,0);
+}
+function render(){ ({home:renderHome, detail:renderDetail, who:renderWho, code:renderCode, done:renderDone}[S.view] || renderHome)(); }
+document.getElementById('logo').addEventListener('click', () => { if (S.view !== 'home') go('home'); });
+
+function renderHome(){
+  if (!S.loaded) { $app.innerHTML = `<div class="empty">${S.failed ? 'Can’t connect right now. Check the iPad’s Wi-Fi.' : 'Loading the groups…'}</div>`; return; }
+  const list = S.groups;
+  $app.innerHTML = `
+    <div class="titlebar"><span class="pill">Sign-up open</span><h1>${esc(S.settings.title || 'Pick Your Group')}</h1>
+      ${S.settings.subtitle ? `<p class="lead">${esc(S.settings.subtitle)}</p>` : ''}</div>
+    ${list.length ? `<div class="grid">${list.map(a => { const sp = spotInfo(a); const img = safeImg(a.photo); return `
+      <button class="card" type="button" data-act="${esc(a.id)}">
+        ${img ? `<img class="ph" src="${esc(img)}" alt="">` : '<div class="ph"></div>'}
+        <div class="bd">
+          <div class="nm">${esc(a.name)}</div>
+          ${a.teacher ? `<div class="who">with ${esc(a.teacher)}</div>` : ''}${a.cardNote ? `<div class="who"><b style="color:var(--gold-dark)">${esc(a.cardNote)}</b></div>` : ''}
+          <div class="ft"><span style="display:flex;gap:8px;flex-wrap:wrap">${a.sessions ? `<span class="chip">Once a week · ${esc(a.sessions)} weeks</span>` : ''}<span class="spot ${sp.cls}">${esc(sp.label)}</span></span><span class="go">Details ${I.next}</span></div>
+        </div>
+      </button>`; }).join('')}</div>` : `<div class="empty">No groups are open for sign-up right now. Check back soon!</div>`}
+    ${S.settings.note ? `<div class="note">${esc(S.settings.note)}</div>` : ''}`;
+  $app.querySelectorAll('[data-act]').forEach(b => b.onclick = () => go('detail', {activity:b.dataset.act}));
+}
+
+function renderDetail(){
+  const a = cur(); if (!a) return go('home');
+  const sp = spotInfo(a), img = safeImg(a.photo), closed = sp.full && !a.waitlist;
+  const tiles = [
+    a.sessions ? `<div class="tile"><div class="n">${esc(a.sessions)} weeks</div><div class="l">Once a week</div></div>` : '',
+    a.time ? `<div class="tile"><div class="w">${esc(String(a.time).replace(/\s*\(.*\)\s*$/,''))}</div><div class="l">Dinner break</div></div>` : '',
+    a.starts ? (/^week of /i.test(a.starts) ? `<div class="tile"><div class="w">${esc(a.starts.replace(/^week of /i,''))}</div><div class="l">Starts week of</div></div>` : `<div class="tile"><div class="w">${esc(a.starts)}</div><div class="l">Starts</div></div>`) : ''
+  ].join('');
+  const rows = [['Teacher', a.teacher], ['Day & room', a.soon ? '' : 'Will be announced'], ['Group size', a.size]].filter(r => r[1]);
+  $app.innerHTML = `
+    <button class="back" id="back" type="button">${I.back} All groups</button>
+    <div class="detail">
+      <div class="panel">
+        ${img ? `<img class="bigph" src="${esc(img)}" alt="">` : ''}
+        <div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center"><h2>${esc(a.name)}</h2>${sp.cls ? `<span class="pill${sp.soon ? ' gold' : ''}">${esc(sp.label)}</span>` : ''}</div>
+        ${tiles ? `<div class="tiles">${tiles}</div>` : ''}
+        ${a.description && a.description.length ? `<div class="desc">${a.description.map(t => `<p>${esc(t)}</p>`).join('')}</div>` : ''}
+        ${rows.length ? `<dl class="dl">${rows.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>` : ''}
+        ${a.included ? `<div class="note"><b>Included:</b> ${esc(a.included)}</div>` : ''}
+      </div>
+      ${sp.soon ? `<div class="cta">
+        <span class="pill gold">Coming soon</span>
+        <div class="big">Want to keep going? <span>Sign-up opens soon.</span></div>
+        <p>Details and sign-up are coming soon. Look out for it after Chanukah.</p>
+      </div>` : (sp.full && a.waitlist) ? `<div class="cta">
+        <span class="pill gold">Waiting list</span>
+        <div class="big">This group is full. <span>Still want in?</span></div>
+        <p>Ask your parents to put you on the waiting list. It shows us there’s interest! With enough interest we may open a second group, and if a spot opens up or we expand the group, your parents will get the sign-up link right away.</p>
+        <button class="btn white" id="go" type="button">Ask my parents (waiting list)</button>
+      </div>` : `<div class="cta">
+        <div class="big">Want to join? <span>Ask your parents</span> to sign you up.</div>
+        <div class="steps">
+          <div><b>1</b>Find your name and type a parent’s email</div>
+          <div><b>2</b>We send your parents the details</div>
+          <div><b>3</b>If they sign you up, you’re in</div>
+        </div>
+        <span class="limit">${esc(sp.cls ? sp.label : 'Spots are limited')}</span>
+        <button class="btn white" id="go" type="button" ${closed ? 'disabled' : ''}>${closed ? 'This group is full' : sp.full ? 'Ask my parents (waiting list)' : 'Ask my parents'}</button>
+      </div>`}
+    </div>`;
+  document.getElementById('back').onclick = () => go('home');
+  const g = document.getElementById('go'); if (g && !g.disabled) g.onclick = () => go('who', {shiur:'', error:''});
+}
+
+function renderWho(){
+  const a = cur(); if (!a) return go('home');
+  const names = S.shiur ? (S.roster[S.shiur] || []) : [];
+  $app.innerHTML = `
+    <button class="back" id="back" type="button">${I.back} ${esc(a.name)}</button>
+    <div class="titlebar"><h2>Who are you?</h2><p class="lead">${S.shiur ? 'Tap your name.' : 'First, tap your shiur.'}</p></div>
+    <div class="shiurs" role="group" aria-label="Shiur">${SHIURIM.map(s => `<button class="seg" type="button" data-sh="${esc(s)}" aria-pressed="${S.shiur===s}">${esc(s)}</button>`).join('')}</div>
+    ${S.error ? `<div class="err" role="alert">${esc(S.error)}</div>` : ''}
+    ${S.shiur ? (names.length ? `<div class="names">${names.map(r => `<button class="name" type="button" data-who="${esc(r.id)}">${esc(r.name)}</button>`).join('')}</div>` : `<div class="empty">No names on the list for ${esc(S.shiur)} yet.</div>`) : ''}
+    ${S.shiur ? `<p class="notme">Don’t see your name? Go to Rabbi Klein.</p>` : ''}`;
+  document.getElementById('back').onclick = () => go('detail');
+  $app.querySelectorAll('[data-sh]').forEach(b => b.onclick = () => { S.shiur = b.dataset.sh; S.error=''; renderWho(); });
+  $app.querySelectorAll('[data-who]').forEach(b => b.onclick = () => {
+    const r = (S.roster[S.shiur] || []).find(x => x.id === b.dataset.who); if (!r) return;
+    go('code', {who:r, tries:0, error:'', form:{}});
+  });
+}
+
+function renderCode(){
+  const r = S.who, a = cur(); if (!r || !a) return go('home'); const f = S.form;
+  $app.innerHTML = `
+    <button class="back" id="back" type="button">${I.back} Not me</button>
+    <div class="titlebar"><h2>Hi ${esc(firstName(r.name))}!</h2><p class="lead">Where should we send the details? Type your <b style="color:var(--green)">mother’s or father’s email</b>.</p></div>
+    <form class="panel" id="f" novalidate autocomplete="off" style="max-width:720px;width:100%;margin:0 auto">
+      <div class="field full"><label for="chkEmail">Mother’s or father’s email</label><input id="chkEmail" type="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(f.email)}"></div>
+      <div class="field full"><label for="chkPhone">Their cell number</label><input id="chkPhone" type="tel" inputmode="tel" value="${esc(f.phone)}"><span class="hint">Optional. Add it if you know it, so we can text them too.</span></div>
+      ${S.error ? `<div class="err" role="alert">${esc(S.error)}</div>` : ''}
+      <div class="actions"><button class="btn" type="submit" id="send" ${S.busy ? 'disabled' : ''}>${S.busy ? 'Sending…' : 'Ask my parents'}</button></div>
+    </form>`;
+  const read = () => { S.form.email = document.getElementById('chkEmail').value.trim(); S.form.phone = document.getElementById('chkPhone').value.trim(); };
+  document.getElementById('back').onclick = () => go('who', {who:null, error:'', form:{}});
+  document.getElementById('f').onsubmit = e => {
+    e.preventDefault(); if (S.busy) return; read(); S.error = '';
+    if (!okEmail(S.form.email)) { S.error = 'Please type the whole email, like name@gmail.com.'; renderCode(); return; }
+    if (S.form.phone && digits(S.form.phone).length < 10) { S.error = 'That cell number looks too short. Fix it or leave it empty.'; renderCode(); return; }
+    S.busy = true; renderCode();
+    call('submitSignup', {groupId:a.id, rosterId:r.id, email:S.form.email, phone:S.form.phone}).then(res => {
+      S.busy = false;
+      if (res && res.ok) { go('done', {last:{name:r.name, group:res.group, waitlist:res.waitlist}}); return; }
+      if (res && res.mismatch) {
+        S.tries++;
+        if (S.tries >= MAX_TRIES) { go('home'); toast('That email didn’t match. Go to Rabbi Klein for help.'); return; }
+        S.error = `Sorry, that email doesn’t match our records. Check it, or try your other parent’s email. (${MAX_TRIES - S.tries} ${MAX_TRIES - S.tries === 1 ? 'try' : 'tries'} left)`; renderCode(); return;
+      }
+      if (res && res.locked) { go('home'); toast(res.error); return; }
+      S.error = (res && res.error) || 'Something went wrong. Go to Rabbi Klein.'; renderCode();
+    }).catch(() => { S.busy = false; S.error = 'Couldn’t save. Check the Wi-Fi and try again.'; renderCode(); });
+  };
+}
+
+function renderDone(){
+  const s = S.last; if (!s) return go('home'); let left = Math.round(DONE_MS/1000);
+  $app.innerHTML = `<div class="done">
+    <div class="cta">
+      <span class="pill gold">Sent!</span>
+      <div class="big">We asked your parents, ${esc(firstName(s.name))}!</div>
+      <p style="font-size:20px;color:#fff">${esc(s.group)}${s.waitlist ? ' · waiting list' : ''}</p>
+      ${s.waitlist ? `<p>We asked them to put you on the <b style="color:var(--gold)">waiting list</b>. If a spot opens up or we add a group, they’ll get the sign-up link. Talk to them about it!</p>` : `<p>We just emailed them the details. <b style="color:var(--gold)">If they sign you up, you’re in.</b> Talk to them about it!</p>`}
+      <button class="btn white" id="fin" type="button">Done</button>
+    </div>
+    <p class="count" id="cd">Going back to the start in ${left} seconds</p></div>`;
+  document.getElementById('fin').onclick = () => go('home');
+  doneTick = setInterval(() => { left--; const c = document.getElementById('cd'); if (c) c.textContent = `Going back to the start in ${Math.max(left,0)} seconds`; }, 1000);
+  doneT = setTimeout(() => go('home'), DONE_MS);
+}
+
+render(); load();
+})();
+
+</script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body>
+</html>

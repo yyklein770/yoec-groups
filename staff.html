@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3E5C43">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="YOEC Staff">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>YOEC Sign-Ups – Staff</title>
+<style>@font-face{font-family:Quicksand;font-weight:600;font-display:swap;src:url(quicksand-latin-600-normal.woff2) format("woff2")}@font-face{font-family:Quicksand;font-weight:700;font-display:swap;src:url(quicksand-latin-700-normal.woff2) format("woff2")}.syncnote{font-size:13px;color:var(--muted);align-self:center}
+@media (max-width:640px){.logo img{height:64px!important}header{padding-top:8px!important;padding-bottom:4px!important}}
+</style>
+<style>
+/* YOEC App Design Guide (Google version): warm page, white/cream cards, green + gold, red pills only. iPad kiosk first (820–1180px), single column on phones. One light look by choice (brand). */
+:root{
+  --green:#3E5C43; --green-dk:#2F4733; --gold:#E3AE3B; --gold-dark:#B8862A; --red:#B5533F;
+  --cream:#FBF5E6; --cream2:#FBF3E2; --page:#F4EFE3; --white:#FFFFFF;
+  --ink:#2F2A20; --muted:#5A4A2E; --soft:#E8EFE9; --line:#E6DCC6;
+  --font:'Quicksand','Trebuchet MS',system-ui,sans-serif;
+  --he:'Times New Roman','DejaVu Serif',serif;
+  --r:20px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{background:var(--page);color:var(--ink);font-family:var(--font);font-weight:600;font-size:18px;line-height:1.4;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
+input{-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.app{max-width:1180px;margin:0 auto;padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px));padding-block:0 32px;display:flex;flex-direction:column;min-height:100vh}
+
+/* header */
+header{position:relative;display:flex;justify-content:center;padding-block:18px 6px}
+.bh{position:absolute;top:16px;right:0;font-family:var(--he);font-size:22px;color:var(--green);direction:rtl}
+.logo{border:0;background:transparent;padding:0;display:block}
+.logo img{height:130px;width:auto;display:block;border-radius:16px}
+.logo .fb{font-weight:700;font-size:28px;color:var(--green);line-height:88px}
+
+main{flex:1;display:flex;flex-direction:column;gap:22px;padding-top:10px}
+.titlebar{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+h1,h2{margin:0;color:var(--green);font-weight:700;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(34px,4.6vw,52px)}
+h2{font-size:clamp(28px,3.6vw,40px)}
+.pill{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:15px;letter-spacing:2px;text-transform:uppercase;border-radius:999px;padding:6px 18px;line-height:1.3}
+.pill.gold{background:var(--gold);color:var(--ink)}
+.pill.green{background:var(--green)}
+.lead{margin:0;color:var(--muted);font-size:20px;max-width:640px;text-wrap:balance}
+
+/* group cards */
+/* equal cards; an unfinished last row is centered */
+.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:22px}
+.grid > .card{flex:0 0 calc((100% - 44px) / 3);min-width:0}
+@media (max-width:999px){.grid > .card{flex-basis:calc((100% - 22px) / 2)}}
+@media (max-width:640px){.grid > .card{flex-basis:100%}}
+.card{all:unset;box-sizing:border-box;cursor:pointer;background:var(--white);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 0 rgba(62,92,67,.08),0 10px 24px -14px rgba(47,42,32,.35);transition:transform .12s ease}
+.card:active{transform:scale(.985)}
+.card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.card .ph{aspect-ratio:2/1;width:100%;object-fit:cover;display:block;background:var(--cream)}
+.card .bd{padding:18px 22px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card .nm{font-size:24px;font-weight:700;color:var(--green);line-height:1.15;min-height:2.3em}
+.card .who{font-size:16px;color:var(--muted)}
+.card .ft{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px}
+.chip{font-size:15px;font-weight:700;background:var(--cream);color:var(--muted);border-radius:999px;padding:6px 12px}
+.spot{font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;border-radius:999px;padding:6px 12px;background:var(--soft);color:var(--green)}
+.spot.low,.spot.full{background:var(--red);color:#fff}
+.spot.soon{background:var(--gold);color:var(--ink)}
+.desc{display:flex;flex-direction:column;gap:12px}
+.desc p{margin:0;font-size:19px;line-height:1.5}
+.go{font-weight:700;color:var(--green);display:flex;align-items:center;gap:4px;font-size:17px}
+.go svg{width:20px;height:20px}
+
+.note{background:var(--cream);border-left:10px solid var(--gold);border-radius:16px;padding:16px 22px;font-size:18px;line-height:1.4}
+.note b{color:var(--gold-dark)}
+
+/* detail */
+.back{all:unset;cursor:pointer;align-self:flex-start;display:flex;align-items:center;gap:6px;color:var(--green);font-weight:700;font-size:18px;padding:10px 14px 10px 6px;border-radius:12px;min-height:48px;box-sizing:border-box}
+.back svg{width:24px;height:24px}
+.back:focus-visible{outline:3px solid var(--gold)}
+.detail{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:26px;align-items:start}
+.panel{background:var(--white);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:18px}
+.bigph{width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:var(--r);display:block;background:var(--cream)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile{background:var(--cream);border-radius:var(--r);padding:16px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:112px}
+.tile .n{font-size:40px;font-weight:700;color:var(--green);line-height:1;font-variant-numeric:tabular-nums}
+.tile .w{font-size:22px;font-weight:700;color:var(--green);line-height:1.15}
+.tile .l{font-size:15px;color:var(--muted);margin-top:6px;font-weight:700}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;margin:0;font-size:18px}
+.dl dt{color:var(--gold-dark);font-weight:700;font-size:14px;letter-spacing:1.5px;text-transform:uppercase;padding-top:3px}
+.dl dd{margin:0}
+.cta{background:var(--green);color:#fff;border-radius:26px;padding:28px 26px;display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center}
+.cta .big{font-size:30px;font-weight:700;line-height:1.15}
+.cta .big span{color:var(--gold)}
+.cta p{margin:0;color:var(--soft);font-size:17px}
+.limit{background:#fff;color:var(--red);font-weight:700;border-radius:999px;padding:6px 18px;font-size:16px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;padding:14px 28px;border-radius:12px;background:var(--green);color:#fff;font-weight:700;font-size:22px;text-align:center;width:100%}
+.btn:active{background:var(--green-dk)}
+.btn.white{background:#fff;color:var(--green)}
+.btn.white:active{background:var(--cream)}
+.btn.outline{background:transparent;border:3px solid var(--green);color:var(--green)}
+.btn[disabled]{background:var(--line);color:var(--muted);cursor:not-allowed}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.steps{display:flex;flex-direction:column;gap:10px;text-align:left;width:100%}
+.steps div{display:flex;gap:12px;align-items:center;font-size:17px;color:#fff}
+.steps b{flex:none;width:32px;height:32px;border-radius:50%;background:var(--gold);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:16px}
+
+/* who are you */
+.shiurs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.seg{border:3px solid var(--green);background:var(--white);color:var(--green);border-radius:16px;min-height:72px;font-weight:700;font-size:22px}
+.seg[aria-pressed="true"]{background:var(--green);color:#fff}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.name{background:var(--white);border:2px solid var(--line);border-radius:14px;min-height:64px;padding:10px 14px;font-weight:700;font-size:19px;color:var(--ink);text-align:left}
+.name:active{background:var(--cream);border-color:var(--gold)}
+.notme{text-align:center;color:var(--muted);font-size:16px}
+
+/* code pad */
+.codebox{max-width:440px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px;align-items:center;text-align:center}
+.dots{display:flex;gap:16px}
+.dots i{width:22px;height:22px;border-radius:50%;border:3px solid var(--green)}
+.dots i.on{background:var(--green)}
+.pad{display:grid;grid-template-columns:repeat(3,96px);gap:14px}
+.pad button{height:76px;border-radius:16px;border:2px solid var(--line);background:var(--white);font-weight:700;font-size:30px;color:var(--green)}
+.pad button:active{background:var(--cream)}
+.pad .del svg{width:28px;height:28px}
+.err{background:#fff;border:2px solid var(--red);color:var(--red);font-weight:700;border-radius:14px;padding:12px 18px;font-size:17px}
+
+/* typed form (only when no class list) */
+form.panel{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.field{display:flex;flex-direction:column;gap:8px;min-width:0}
+.field.full,.sect,.err,.actions{grid-column:1/-1}
+.field label{font-size:14px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold-dark)}
+.field input{font:inherit;font-weight:700;font-size:21px;padding:14px 16px;border:2px solid var(--line);border-radius:12px;background:var(--white);color:var(--ink);min-height:60px;width:100%}
+.field input:focus{border-color:var(--green);outline:none;box-shadow:0 0 0 3px var(--soft)}
+.hint{font-size:15px;color:var(--muted)}
+.sect{font-size:22px;font-weight:700;color:var(--green);border-top:2px solid var(--line);padding-top:16px}
+.sect:first-child{border-top:0;padding-top:0}
+
+/* done */
+.done{max-width:760px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.count{color:var(--muted);text-align:center;font-size:16px}
+
+/* office */
+.ohead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{border:2px solid var(--line);background:var(--white);border-radius:999px;padding:9px 16px;font-weight:700;font-size:16px;display:flex;gap:8px;align-items:center;min-height:44px}
+.tab[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.tab .n{font-variant-numeric:tabular-nums;opacity:.8}
+.sm{border:2px solid var(--green);background:var(--white);color:var(--green);border-radius:10px;padding:8px 14px;font-weight:700;font-size:15px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.sm.solid{background:var(--green);color:#fff}
+.sm.ghost{border-color:var(--line);color:var(--muted)}
+.sm.warn{border-color:var(--line);color:var(--red)}
+.sm svg{width:18px;height:18px}
+.rows{display:flex;flex-direction:column;gap:12px}
+.row{background:var(--white);border-radius:16px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:12px 20px}
+.row .st{font-weight:700;font-size:21px;color:var(--green)}
+.row .meta{font-size:15px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;border-radius:999px;padding:4px 10px;background:var(--cream);color:var(--muted)}
+.tag.red{background:var(--red);color:#fff}
+.tag.green{background:var(--green);color:#fff}
+.tag.gold{background:var(--gold);color:var(--ink)}
+.parent{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);-webkit-user-select:text;user-select:text}
+.parent:last-child{border-bottom:0}
+.parent .who{flex:1 1 180px;min-width:0;font-size:15px}
+.parent .who b{display:block;font-size:16px}
+.parent .who span{overflow-wrap:anywhere;color:var(--muted)}
+.rowbtns{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;border-top:1px solid var(--line);padding-top:12px}
+.grp{background:var(--white);border-radius:16px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.switch{display:flex;align-items:center;gap:10px;font-weight:700}
+.switch input{width:26px;height:26px;accent-color:var(--green)}
+.empty{background:var(--white);border:2px dashed var(--line);border-radius:var(--r);padding:36px;text-align:center;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:700;padding:12px 22px;border-radius:999px;z-index:20}
+
+footer{margin-top:28px;background:var(--green);border-radius:var(--r);padding:16px 20px;text-align:center}
+footer .t{color:var(--gold);font-weight:700;letter-spacing:3px;font-size:15px}
+footer .s{color:var(--soft);font-size:14px;margin-top:2px}
+
+/* iPad portrait and smaller */
+@media (max-width:900px){
+  .detail{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .app{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .logo img{height:100px}.logo .fb{line-height:100px}
+  form.panel{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr}
+  .tiles .n{font-size:32px}.tiles .w{font-size:18px}
+  .pad{grid-template-columns:repeat(3,80px)}
+}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+
+</head>
+<body>
+<div class="app">
+  <header>
+    <span class="bh" lang="he">ב״ה</span>
+    <button class="logo" id="logo" type="button" aria-label="YOEC Extracurricular, back to start"><img id="logoImg" src="logo.png" alt="YOEC Extracurricular"></button>
+  </header>
+  <main id="app" aria-live="polite"><div class="empty">Loading…</div></main>
+  <footer><div class="t">YOEC EXTRACURRICULAR</div><div class="s">Yeshiva Ohr Elchonon Chabad · Gym · Library · Lounge · Groups</div></footer>
+</div>
+<script>
+(() => {
+'use strict';
+const $app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const API = "https://script.google.com/macros/s/AKfycbyOcBXu3t83guRHCaLwcRc4m6u7O0gXnRzRB1zK9wtuJ4_npG7stK20A9OtkTLMN6pg/exec";
+const call = (fn, ...args) => fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({fn, args})})
+  .then(r => { if (!r.ok) throw new Error('Network error'); return r.json(); })
+  .then(j => { if (!j.ok) throw new Error(j.error || 'Error'); return j.data; });
+const store = {get(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }, del(k){ try { localStorage.removeItem(k); } catch (e) {} }};
+
+const TABS = [['asked','Asked parents'],['waitlist','Waiting list'],['Paid','Paid (signed up)'],['Cancelled','Cancelled'],['all','All']];
+// one category per sign-up: paid / cancelled / waiting list (parents joined Zeffy waiting list) / asked parents (parents haven't done anything yet)
+const cat = s => s.status === 'Paid' ? 'Paid' : s.status === 'Cancelled' ? 'Cancelled' : s.waitlist ? 'waitlist' : 'asked';
+const S = {pin:'', ok:false, data:null, tab:'asked', sec:'signups', error:'', busy:false};
+let pinStore = ''; try { pinStore = localStorage.getItem('yoecPin') || ''; } catch (e) {}
+function toast(m){ const t = document.createElement('div'); t.className='toast'; t.setAttribute('role','status'); t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+const tel = p => { let d = String(p||'').replace(/\D/g,''); if (d.length === 10) d = '1' + d; return d; };
+const pretty = p => { const d = tel(p); return (d.length === 11 && d[0] === '1') ? `(${d.slice(1,4)}) ${d.slice(4,7)}-${d.slice(7)}` : p; };
+const ago = t => { if (!t) return ''; const m = Math.round((Date.now()-t)/60000); if (m < 1) return 'just now'; if (m < 60) return m + ' min ago'; const h = Math.round(m/60); if (h < 24) return h + ' hr ago'; return new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'}); };
+
+function load(){
+  S.syncing = true; paintSync();
+  return call('staffData', S.pin).then(d => { S.data = d; S.ok = true; S.syncing = false; S.synced = Date.now(); store.set('yoecPin', S.pin); store.set('yoecStaffData', JSON.stringify({t: S.synced, d})); render(); })
+    .catch(e => { S.syncing = false; const msg = String(e && e.message || '');
+      if (/PIN/.test(msg)) { S.ok = false; S.data = null; S.error = /Too many/.test(msg) ? msg : 'Wrong PIN. Try again.'; S.pin = ''; store.del('yoecPin'); store.del('yoecStaffData'); render(); return; }
+      if (S.ok && S.data) { paintSync(); toast('Offline – showing saved data'); return; }
+      S.error = 'Couldn’t load. Check the connection and try again.'; render(); });
+}
+function paintSync(){ const el = document.getElementById('sync'); if (!el) return; el.textContent = S.syncing ? 'Updating…' : (S.synced ? 'Updated ' + ago(S.synced) : ''); }
+function lock(){ store.del('yoecPin'); store.del('yoecStaffData'); store.del('yoecFinPin'); location.reload(); }
+function render(){ S.ok && S.data ? renderList() : renderPin(); }
+
+function renderPin(){
+  $app.innerHTML = `<div class="codebox" style="max-width:420px">
+    <h2>Staff PIN</h2>
+    <form id="pf" class="panel" style="width:100%" autocomplete="off"><div class="field full"><label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off"></div>
+    ${S.error ? `<div class="err" role="alert">${esc(S.error)}</div>` : ''}
+    <div class="actions"><button class="btn" type="submit">Open</button></div></form></div>`;
+  const i = document.getElementById('pin'); i.focus();
+  document.getElementById('pf').onsubmit = e => { e.preventDefault(); S.pin = i.value.trim(); S.error=''; $app.innerHTML = '<div class="empty">Loading…</div>'; load(); };
+}
+
+function renderList(){
+  const d = S.data, counts = {all: d.signups.length}; d.signups.forEach(s => counts[cat(s)] = (counts[cat(s)]||0) + 1);
+  let body = '';
+  if (S.sec === 'signups') {
+    const list = d.signups.filter(s => S.tab === 'all' || cat(s) === S.tab).sort((a,b) => b.date - a.date);
+    body = `<div class="tabs" role="group" aria-label="Filter">${TABS.map(([k,l]) => `<button class="tab" type="button" data-tab="${esc(k)}" aria-pressed="${S.tab===k}">${l}<span class="n">${counts[k]||0}</span></button>`).join('')}</div>
+      ${(d.locks || []).map(l => `<div class="note"><b>${esc(l.name)}</b> is locked after 5 wrong emails (until ${esc(new Date(l.until).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}))}). <button class="sm" type="button" data-unlock="${esc(l.id)}">Unlock</button></div>`).join('')}
+      ${(() => { const n = d.signups.filter(s => s.typedCell && !s.texted && (s.status === 'Needs message' || s.status === 'Waiting to pay')).length; return n ? `<div class="note"><b>Still to text: ${n}</b> – a Bochur gave his parents’ cell number and it hasn’t been marked as texted yet.</div>` : ''; })()}
+      ${d.unmatched.length ? `<div class="note"><b>${d.unmatched.length} Zeffy payment${d.unmatched.length>1?'s':''} couldn’t be matched.</b> Check the Payments tab in the sheet.</div>` : ''}
+      <div class="rows">${list.length ? list.map(row).join('') : '<div class="empty">Nothing here.</div>'}</div>`;
+  } else if (S.sec === 'finance') {
+    body = finHtml();
+  } else {
+    body = `<style>
+.gcard{background:#fff;border-radius:18px;padding:16px 18px 14px;margin:0 0 14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.gtop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.gname{color:var(--green);font-size:20px;font-weight:700;line-height:1.2}
+.gsub{font-size:13px;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.glabel{font-size:15px;margin:14px 0 6px;font-weight:700;color:#2F2A20}
+.glabel span{color:var(--muted);font-weight:600}
+.barwrap{padding-right:76px}
+.bar{position:relative;height:20px;background:#EFE7D3;border-radius:999px;display:flex}
+.bar .fill{height:100%;border-radius:999px;background:#3E5C43;transition:width .4s}
+.bar.full .fill{background:#E3AE3B}
+.bar .over{position:absolute;left:calc(100% + 4px);top:0;height:100%;background:#B5533F;border-radius:999px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;min-width:28px;padding:0 6px;box-sizing:border-box}
+.bar.open{background:#F3EEE2;gap:4px;padding:3px;box-sizing:border-box}
+.bar.open .seg{height:100%;flex:0 0 auto;border-radius:999px;background:#7C9A80}
+.gnums{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.gnums .pill2{font-size:14px;border-radius:999px;padding:5px 12px;background:#FBF5E6;color:#5A4A2E}
+.gnums .pill2 b{font-size:16px;margin-right:4px}
+.gnums .paid{background:#E6EEE7;color:#2F4A34}
+.gnums .wait{background:#F6E3DE;color:#8E3B2B}
+.groster{margin-top:12px;border-top:1px solid #EFE7D3;padding-top:10px}
+.groster summary{cursor:pointer;font-weight:700;color:var(--green);font-size:16px;padding:6px 0;list-style:none}
+.groster summary::-webkit-details-marker{display:none}
+.groster summary::before{content:"▸ "}
+.groster[open] summary::before{content:"▾ "}
+.rlh{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#2F4A34;background:#E6EEE7;border-radius:10px;padding:6px 12px;margin:10px 0 4px}
+.rlh.wait{color:#8E3B2B;background:#F6E3DE}
+.rl{list-style:none;margin:0;padding:0}
+.rl li{display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px solid #F3EEE2;font-size:16px}
+.rl li.rh{border:0;padding:10px 4px 2px;font-size:13px;font-weight:700;color:var(--gold-dark,#B8862A);text-transform:uppercase;letter-spacing:.06em}
+.rof{margin-left:auto;font-size:12px;font-weight:700;background:#FBF1DC;color:#8A6418;border-radius:999px;padding:3px 10px}
+.rn{min-width:26px;height:26px;border-radius:999px;background:#FBF5E6;color:#5A4A2E;font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+</style>${d.groups.map(g => {
+      const mine = d.signups.filter(s => s.group === g.name && s.status !== 'Cancelled');
+      const paid = mine.filter(s => s.status === 'Paid').length;
+      const waiting = mine.filter(s => s.waitlist && s.status !== 'Paid').length;
+      const asked = mine.filter(s => s.status !== 'Paid' && !s.waitlist).length;
+      let label, bar;
+      if (g.spots) {
+        const pct = Math.min(100, Math.round(paid / g.spots * 100)), full = paid >= g.spots;
+        label = `${paid} of ${g.spots} spots filled${full ? ' <span>· Full</span>' : ''}`;
+        bar = `<div class="bar${full ? ' full' : ''}"><div class="fill" style="width:${Math.max(pct, paid ? 4 : 0)}%"></div>${waiting ? `<div class="over" style="width:${Math.min(72, 28 + waiting * 8)}px">+${waiting}</div>` : ''}</div>`;
+      } else {
+        // no limit: same bar as the others, drawn as if aiming for 10 (never turns 'full')
+        const pct = Math.min(100, paid * 10);
+        label = `${paid} signed up <span>· no limit</span>`;
+        bar = `<div class="bar"><div class="fill" style="width:${Math.max(pct, paid ? 4 : 0)}%;background:#7C9A80"></div></div>`;
+      }
+      const shN = s => { const x = String(s.shiur || '').toLowerCase(); return /alef|aleph/.test(x) ? 1 : /beis|bet/.test(x) ? 2 : /gimmel|gimel/.test(x) ? 3 : /zal/.test(x) ? 4 : 5; };
+      const shL = s => { const x = String(s.shiur || '').trim(); return !x ? 'No Shiur listed' : /shiur|zal/i.test(x) ? x : 'Shiur ' + x; };
+      const srt = (a, b) => shN(a) - shN(b) || String(a.bochur).localeCompare(String(b.bochur));
+      const grp = arr => { let out = '', last = null; arr.forEach((s, i) => { const k = shN(s); if (k !== last) { out += '<li class="rh">' + esc(shL(s)) + '</li>'; last = k; } out += '<li><span class="rn">' + (i + 1) + '</span><b>' + esc(s.bochur) + '</b>' + (s.offered && s.status !== 'Paid' ? '<span class="rof">✉ link sent</span>' : '') + '</li>'; }); return out; };
+      const pl = mine.filter(s => s.status === 'Paid').sort(srt), wl = mine.filter(s => s.waitlist && s.status !== 'Paid').sort(srt);
+      const rost = (pl.length || wl.length) ? '<details class="groster" data-g="' + esc(g.id) + '"' + (S.openG && S.openG[g.id] ? ' open' : '') + '><summary>See names</summary>' + (pl.length ? '<div class="rlh">Signed up (paid) \u00b7 ' + pl.length + '</div><ol class="rl">' + grp(pl) + '</ol>' : '') + (wl.length ? '<div class="rlh wait">Waiting list \u00b7 ' + wl.length + '</div><ol class="rl">' + grp(wl) + '</ol>' : '') + '</details>' : '';
+      return `<div class="gcard"><div class="gtop"><div><div class="gname">${esc(g.name)}</div><div class="gsub">${g.soon ? 'Coming soon' : g.show ? 'Showing on iPad' : 'Hidden from iPad'}</div></div>
+        <label class="switch"><input type="checkbox" data-show="${esc(g.id)}" ${g.show ? 'checked' : ''}> Show on iPad</label></div>
+        <div class="glabel">${label}</div><div class="barwrap">${bar}</div>
+        <div class="gnums"><span class="pill2 paid"><b>${paid}</b>Signed up (paid)</span><span class="pill2"><b>${asked}</b>Asked parents</span>${(g.spots || waiting) ? `<span class="pill2 wait"><b>${waiting}</b>Waiting list</span>` : ''}</div>${rost}</div>`;
+    }).join('')}`;
+  }
+  $app.innerHTML = `<div class="ohead"><div class="tabs" role="group" aria-label="Section"><button class="tab" type="button" data-sec="signups" aria-pressed="${S.sec==='signups'}">Sign-ups</button><button class="tab" type="button" data-sec="groups" aria-pressed="${S.sec==='groups'}">Groups</button><button class="tab" type="button" data-sec="finance" aria-pressed="${S.sec==='finance'}">Finances</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><span id="sync" class="syncnote"></span><button class="sm" id="refresh" type="button">Refresh</button><button class="sm" id="lockbtn" type="button" title="Sign out on this device">Lock</button><a class="sm" href="${esc(d.sheetUrl)}" target="_blank" rel="noopener">Open the sheet</a></div></div>${body}`;
+  $app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; renderList(); });
+  $app.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => { S.sec = b.dataset.sec; renderList(); });
+  document.getElementById('lockbtn').onclick = lock; paintSync();
+  document.getElementById('refresh').onclick = () => { toast('Refreshing…'); if (S.sec === 'finance' && S.fin) finLoad(); else load(); };
+  if (S.sec === 'finance') bindFin();
+  $app.querySelectorAll('[data-show]').forEach(i => i.onchange = () => act('staffShowGroup', [i.dataset.show, i.checked], i.checked ? 'Showing on iPad' : 'Hidden from iPad'));
+  $app.querySelectorAll('details[data-g]').forEach(x => x.ontoggle = () => { S.openG = S.openG || {}; S.openG[x.dataset.g] = x.open; });
+  $app.querySelectorAll('[data-offer]').forEach(b => b.onclick = () => act('staffOfferSpot', [b.dataset.offer], 'Sign-up link sent'));
+  $app.querySelectorAll('[data-unlock]').forEach(b => b.onclick = () => act('staffUnlock', [b.dataset.unlock], 'Unlocked'));
+  $app.querySelectorAll('[data-wtexted]').forEach(a => a.addEventListener('click', () => { const s = S.data.signups.find(x => x.id === a.dataset.wtexted); if (s && !s.texted) { s.texted = Date.now(); call('staffSetTexted', S.pin, a.dataset.wtexted).catch(() => {}); setTimeout(renderList, 300); } }));
+  $app.querySelectorAll('[data-muse]').forEach(b => b.onclick = () => act('staffWaitText', [b.dataset.muse], 'Sent to Muse to text'));
+  $app.querySelectorAll('[data-texted]').forEach(b => b.onclick = () => act('staffMarkTexted', [b.dataset.texted], 'Updated'));
+  $app.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { const [id, st] = b.dataset.set.split('|'); act('staffSetStatus', [id, st], st === 'Paid' ? 'Marked as paid' : st === 'Cancelled' ? 'Cancelled' : 'Updated'); });
+  $app.querySelectorAll('[data-resend]').forEach(b => b.onclick = () => act('staffResend', [b.dataset.resend], 'Email sent'));
+  $app.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { const s = d.signups.find(x => x.id === b.dataset.copy); if (!s) return; try { navigator.clipboard.writeText(s.message).then(() => toast('Message copied'), () => showText(s.message)); } catch (e) { showText(s.message); } });
+}
+
+// ---------------- Finances (owner only – own PIN) ----------------
+let finPinStore = ''; try { finPinStore = localStorage.getItem('yoecFinPin') || ''; } catch (e) {}
+if (finPinStore) S.finPin = finPinStore;
+const money = n => { n = Number(n) || 0; const neg = n < 0; n = Math.abs(n); const s = n % 1 ? n.toFixed(2) : String(Math.round(n)); return (neg ? '−$' : '$') + s.replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const COST_TYPES = ['Instructor pay', 'Materials', 'Other'];
+const FIN_CSS = `<style>
+.fcard{background:#fff;border-radius:18px;padding:16px 18px;margin:0 0 14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.ftotal{border-top:6px solid var(--green)}
+.fstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 10px}
+.fstats.one{grid-template-columns:1fr}
+.fs{border-radius:14px;padding:10px 12px;background:#FBF5E6}
+.fs span{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.fs b{display:block;font-size:22px;margin-top:2px;color:#2F2A20}
+.fs.in{background:#E6EEE7}.fs.in b{color:#2F4A34}
+.fs.out{background:#FBF1DC}.fs.out b{color:#8A6418}
+.fs.pos{background:#3E5C43}.fs.pos span{color:#CFE0D1}.fs.pos b{color:#fff}
+.fs.neg{background:#B5533F}.fs.neg span{color:#F6D7CF}.fs.neg b{color:#fff}
+.ftotal .fs b{font-size:26px}
+.fbar{height:14px;background:#E6EEE7;border-radius:999px;overflow:hidden}
+.fbar .ffill{height:100%;background:#E3AE3B;border-radius:999px}
+.fbar.over{background:#F6E3DE}.fbar.over .ffill{background:#B5533F;width:100%!important}
+.fcap{font-size:13px;color:var(--muted);margin-top:6px;font-weight:600}
+.flist{margin-top:12px;border-top:1px solid #EFE7D3}
+.fitem{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid #F3EEE2;padding:10px 2px;font:inherit;text-align:left;cursor:pointer;color:inherit}
+.fitem:hover{background:#FBF8F0}
+.fitem b{margin-left:auto;font-size:16px;white-space:nowrap}
+.ft{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.ft.t1{background:#E6EEE7;color:#2F4A34}.ft.t2{background:#FBF1DC;color:#8A6418}.ft.t3{background:#EFE7D3;color:#5A4A2E}
+.fn{min-width:0;font-size:15px}.fn small{display:block;color:var(--muted);font-size:12px}
+.fform{border:3px solid var(--gold)}
+.fformh{font-size:20px;font-weight:700;color:var(--green);margin-bottom:6px}
+.fform select,.fowf select,.fowf input,.famt input,.fform input[type=date],#xn{font:inherit;font-size:17px;padding:10px 12px;border:2px solid #E7DCC2;border-radius:12px;background:#fff;width:100%;box-sizing:border-box}
+.ftypes{display:flex;gap:8px;flex-wrap:wrap}
+.ftype{font:inherit;font-weight:700;font-size:15px;padding:9px 16px;border-radius:999px;border:2px solid var(--green);background:#fff;color:var(--green);cursor:pointer}
+.ftype[aria-pressed="true"]{background:var(--green);color:#fff}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.famt{display:flex;align-items:center;gap:6px}.famt span{font-size:22px;font-weight:700;color:var(--green)}
+.fform .famt input{font-size:22px;font-weight:700}
+.factions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.fowed .gname{color:#5A4A2E}
+.fowf{display:grid;grid-template-columns:2fr 2fr 1fr;gap:8px;margin-top:12px}
+.fowf #on{grid-column:1/3}
+.frow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #F3EEE2;flex-wrap:wrap}
+.frow > b{margin-left:auto}
+.gtop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.gname{color:var(--green);font-size:20px;font-weight:700;line-height:1.2}
+.gsub{font-size:13px;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+@media (max-width:640px){.fstats{gap:6px}.fs{padding:8px}.fs b{font-size:16px}.ftotal .fs b{font-size:18px}.fgrid,.fowf{grid-template-columns:1fr}.fowf #on{grid-column:auto}}
+</style>`;
+function finLoad(){ return call('finData', S.finPin).then(d => { S.fin = d; S.finErr = ''; try { localStorage.setItem('yoecFinPin', S.finPin); } catch (e) {} renderList(); }).catch(e => { S.fin = null; S.finPin = ''; try { localStorage.removeItem('yoecFinPin'); } catch (x) {} S.finErr = /PIN/.test(String(e && e.message)) ? 'Wrong finance PIN. Try again.' : 'Couldn’t load. Try again.'; renderList(); }); }
+function finAct(fn, args, msg){ if (S.busy) return; S.busy = true; call(fn, S.finPin, ...args).then(() => { S.busy = false; S.form = null; S.owForm = false; toast(msg); finLoad(); }).catch(e => { S.busy = false; toast('Couldn’t save: ' + (e && e.message || 'error')); }); }
+function finHtml(){
+  S.finPin = S.pin; // no separate finance PIN for now
+  if (!S.fin) {
+    if (S.finPin) { if (!S.finLoading) { S.finLoading = true; finLoad().then(() => { S.finLoading = false; }); } return '<div class="empty">Loading finances…</div>'; }
+    return `<div class="codebox" style="max-width:420px;margin:10px auto"><h2>Finances</h2><p class="lead">Only you can open this part.</p><form id="finpf" class="panel" style="width:100%" autocomplete="off"><div class="field full"><label for="finpin">Finance PIN</label><input id="finpin" type="password" inputmode="numeric" autocomplete="off"></div>${S.finErr ? `<div class="err" role="alert">${esc(S.finErr)}</div>` : ''}<div class="actions"><button class="btn" type="submit">Open finances</button></div></form></div>`;
+  }
+  const f = S.fin, exps = f.expenses || [], owed = (f.owed || []).filter(o => !o.settled);
+  const byG = gid => exps.filter(e => e.gid === gid);
+  const sum = a => a.reduce((t, e) => t + (Number(e.amount) || 0), 0);
+  const inc = f.groups.reduce((t, g) => t + g.income, 0), cost = sum(exps);
+  const barHtml = (i, c) => { if (!i && !c) return '<div class="fbar"></div><div class="fcap">No money in or out yet</div>'; const over = c > i, pct = i ? Math.min(100, c / i * 100) : 100; return `<div class="fbar${over ? ' over' : ''}"><div class="ffill" style="width:${c ? Math.max(pct, 3) : 0}%"></div></div><div class="fcap">${over ? `Costs are ${money(c - i)} more than income` : (c ? `Costs use ${Math.round(pct)}% of the income` : 'No costs entered yet')}</div>`; };
+  const stats = (i, c) => `<div class="fstats"><div class="fs in"><span>Income</span><b>${money(i)}</b></div><div class="fs out"><span>Costs</span><b>${money(c)}</b></div><div class="fs ${i - c < 0 ? 'neg' : 'pos'}"><span>${i - c < 0 ? 'Loss' : 'Gain'}</span><b>${money(i - c)}</b></div></div>`;
+  const costRows = list => list.length ? `<div class="flist">${list.slice().sort((a, b) => b.date - a.date).map(e => `<button type="button" class="fitem" data-editexp="${esc(e.id)}" title="Tap to edit"><span class="ft ${e.type === 'Instructor pay' ? 't1' : e.type === 'Materials' ? 't2' : 't3'}">${esc(e.type)}</span><span class="fn">${esc(e.note || '')}<small>${e.date ? esc(new Date(e.date).toLocaleDateString('en-US', {month: 'short', day: 'numeric'})) : ''}</small></span><b>${money(e.amount)}</b></button>`).join('')}</div>` : '';
+  const groupOpts = sel => f.groups.map(g => `<option value="${esc(g.id)}"${sel === g.id ? ' selected' : ''}>${esc(g.name)}</option>`).join('') + `<option value="all"${sel === 'all' ? ' selected' : ''}>All groups (shared cost)</option>`;
+  const F = S.form;
+  const form = F ? `<form id="expf" class="fcard fform" autocomplete="off"><div class="fformh">${F.id ? 'Edit cost' : 'Add a cost'}</div>
+     <div class="field full"><label for="xg">Group</label><select id="xg">${groupOpts(F.gid)}</select></div>
+     <div class="field full"><label>Type</label><div class="ftypes">${COST_TYPES.map(t => `<button type="button" class="ftype" data-ftype="${esc(t)}" aria-pressed="${F.type === t}">${esc(t)}</button>`).join('')}</div></div>
+     <div class="fgrid"><div class="field"><label for="xa">Amount</label><div class="famt"><span>$</span><input id="xa" inputmode="decimal" value="${F.amount ? esc(F.amount) : ''}" placeholder="0"></div></div>
+     <div class="field"><label for="xd">Date</label><input id="xd" type="date" value="${esc(F.date || today())}"></div></div>
+     <div class="field full"><label for="xn">Note (optional)</label><input id="xn" value="${esc(F.note || '')}" placeholder="${F.type === 'Instructor pay' ? 'e.g. Full pay for all sessions' : F.type === 'Materials' ? 'e.g. Wood and tools' : 'What was it for?'}"></div>
+     <div class="factions"><button class="btn" type="submit">${F.id ? 'Save changes' : 'Add cost'}</button><button class="sm ghost" type="button" id="xcancel">Cancel</button>${F.id ? '<button class="sm warn" type="button" id="xdel">Delete</button>' : ''}</div></form>` : '';
+  const top = `<div class="fcard ftotal"><div class="gtop"><div><div class="gname">All groups</div><div class="gsub">Income from Zeffy · costs you enter</div></div><button type="button" class="btn" data-addexp="">+ Add a cost</button></div>${stats(inc, cost)}${barHtml(inc, cost)}${owed.length ? `<div class="fcap" style="color:#8E3B2B">Still owed to us: ${money(sum(owed))}</div>` : ''}</div>`;
+  const cards = f.groups.map(g => { const gc = byG(g.id), c = sum(gc); return `<div class="fcard"><div class="gtop"><div><div class="gname">${esc(g.name)}</div><div class="gsub">${g.count} signed up${g.schol ? ` · ${g.schol} scholarship${g.schol > 1 ? 's' : ''}` : ''}</div></div><button type="button" class="sm" data-addexp="${esc(g.id)}">+ Add cost</button></div>${stats(g.income, c)}${barHtml(g.income, c)}${costRows(gc)}</div>`; }).join('');
+  const shared = byG('all');
+  const sharedCard = `<div class="fcard"><div class="gtop"><div><div class="gname">Shared costs</div><div class="gsub">Not for one group</div></div><button type="button" class="sm" data-addexp="all">+ Add cost</button></div>${shared.length ? `<div class="fstats one"><div class="fs out"><span>Costs</span><b>${money(sum(shared))}</b></div></div>` + costRows(shared) : '<div class="fcap" style="margin-top:10px">None yet.</div>'}</div>`;
+  const owedForm = S.owForm ? `<form id="owf" class="fowf" autocomplete="off"><input id="ow" placeholder="Who (family or Bochur)"><select id="og">${f.groups.map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}</select><div class="famt"><span>$</span><input id="oa" inputmode="decimal" placeholder="0"></div><input id="on" placeholder="Note (optional)"><button class="sm solid" type="submit">Add</button><button class="sm ghost" type="button" id="ocancel">Cancel</button></form>` : '';
+  const owedCard = `<div class="fcard fowed"><div class="gtop"><div><div class="gname" style="font-size:17px">Still owes${owed.length ? ' · ' + money(sum(owed)) : ''}</div><div class="gsub">Rare – a family paying later</div></div>${S.owForm ? '' : '<button type="button" class="sm ghost" id="owadd">+ Add</button>'}</div>${owedForm}${owed.map(o => `<div class="frow"><span><b>${esc(o.who)}</b> · ${esc(o.group)}${o.note ? ' · <span style="color:var(--muted)">' + esc(o.note) + '</span>' : ''}</span><b>${money(o.amount)}</b><button type="button" class="sm solid" data-settle="${esc(o.id)}">✓ Paid</button><button type="button" class="sm ghost" data-delowed="${esc(o.id)}" aria-label="Delete">✕</button></div>`).join('')}</div>`;
+  return FIN_CSS + form + top + cards + sharedCard + owedCard;
+}
+function bindFin(){
+  const pf = document.getElementById('finpf');
+  if (pf) { const i = document.getElementById('finpin'); i.focus(); pf.onsubmit = e => { e.preventDefault(); S.finPin = i.value.trim(); S.finErr = ''; S.fin = null; renderList(); }; return; }
+  if (!S.fin) return;
+  $app.querySelectorAll('[data-addexp]').forEach(b => b.onclick = () => { S.form = {gid: b.dataset.addexp || (S.fin.groups[0] || {}).id || 'all', type: 'Instructor pay', date: today()}; renderList(); });
+  $app.querySelectorAll('[data-editexp]').forEach(b => b.onclick = () => { const e = S.fin.expenses.find(x => x.id === b.dataset.editexp); if (!e) return; S.form = {id: e.id, gid: e.gid, type: e.type, amount: e.amount, note: e.note, date: e.date ? new Date(e.date).toISOString().slice(0, 10) : today()}; renderList(); });
+  const xf = document.getElementById('expf');
+  if (xf) {
+    const keep = () => { S.form.gid = document.getElementById('xg').value; S.form.amount = document.getElementById('xa').value; S.form.date = document.getElementById('xd').value; S.form.note = document.getElementById('xn').value; };
+    xf.scrollIntoView({behavior: 'smooth', block: 'start'});
+    if (!S.form.amount) setTimeout(() => { const a = document.getElementById('xa'); if (a) a.focus(); }, 300);
+    xf.querySelectorAll('[data-ftype]').forEach(b => b.onclick = () => { keep(); S.form.type = b.dataset.ftype; renderList(); });
+    document.getElementById('xcancel').onclick = () => { S.form = null; renderList(); };
+    const del = document.getElementById('xdel');
+    if (del) del.onclick = () => { if (del.dataset.sure) finAct('finDeleteExpense', [S.form.id], 'Cost deleted'); else { del.dataset.sure = '1'; del.textContent = 'Tap again to delete'; } };
+    xf.onsubmit = e => { e.preventDefault(); keep(); const amt = Number(String(S.form.amount).replace(/[^0-9.]/g, '')); if (!amt) { toast('Type the amount'); document.getElementById('xa').focus(); return; }
+      finAct('finSaveExpense', [{id: S.form.id || '', gid: S.form.gid, type: S.form.type, amount: amt, note: S.form.note, date: S.form.date}], S.form.id ? 'Saved' : 'Cost added'); };
+  }
+  const oa = document.getElementById('owadd'); if (oa) oa.onclick = () => { S.owForm = true; renderList(); };
+  const of = document.getElementById('owf');
+  if (of) { document.getElementById('ocancel').onclick = () => { S.owForm = false; renderList(); };
+    of.onsubmit = e => { e.preventDefault(); const amt = Number(String(document.getElementById('oa').value).replace(/[^0-9.]/g, '')), who = document.getElementById('ow').value.trim(); if (!who || !amt) { toast('Add who and the amount'); return; }
+      finAct('finSaveOwed', [{who: who, gid: document.getElementById('og').value, amount: amt, note: document.getElementById('on').value}], 'Added'); }; }
+  $app.querySelectorAll('[data-settle]').forEach(b => b.onclick = () => finAct('finSettleOwed', [b.dataset.settle], 'Marked as paid'));
+  $app.querySelectorAll('[data-delowed]').forEach(b => b.onclick = () => { if (b.dataset.sure) finAct('finDeleteOwed', [b.dataset.delowed], 'Removed'); else { b.dataset.sure = '1'; b.textContent = 'Delete?'; } });
+}
+
+function act(fn, args, msg){ if (S.busy) return; S.busy = true; call(fn, S.pin, ...args).then(() => { S.busy = false; toast(msg); load(); }).catch(e => { S.busy = false; toast('Couldn’t do that: ' + (e && e.message || 'error')); }); }
+function showText(t){ const x = document.createElement('textarea'); x.value = t; x.setAttribute('aria-label','Message'); x.style.cssText = 'position:fixed;inset:15% 8%;z-index:30;font:600 17px var(--font);padding:16px;border:3px solid var(--green);border-radius:14px'; document.body.appendChild(x); x.focus(); x.select(); x.addEventListener('blur', () => x.remove()); toast('Select and copy the message'); }
+function smsAll(phones, body) {
+  const n = phones.map(p => '+' + tel(p)), b = encodeURIComponent(body);
+  return /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? 'sms:/open?addresses=' + n.join(',') + '&body=' + b : 'sms:' + n.join(',') + '?body=' + b;
+}
+function row(s){
+  const open = s.status === 'Needs message' || s.status === 'Waiting to pay';
+  const wt = open && s.waitlist;
+  const tag = {'Needs message':'<span class="tag red">Needs message</span>','Waiting to pay':'<span class="tag gold">Waiting to pay</span>','Paid':'<span class="tag green">Paid</span>','Cancelled':'<span class="tag">Cancelled</span>'}[s.status] || `<span class="tag">${esc(s.status)}</span>`;
+  const cells = s.cells.map(c => `<div class="parent"><div class="who"><b>${esc(c.who)}</b><span>${esc(pretty(c.phone))}</span></div>${open ? (wt ? '' : `<a class="sm solid" href="sms:+${tel(c.phone)}?&body=${encodeURIComponent(s.message)}">Text</a>`) : ''}</div>`).join('');
+  const btn = [];
+  if (wt && s.cells.length) btn.push(`<button class="sm ${s.museAsked ? 'ghost' : 'solid'}" type="button" data-muse="${esc(s.id)}">${s.museAsked ? 'Send to Muse again' : 'Text parents (via Muse)'}</button>`);
+  if (open && s.cells.length) btn.push(`<button class="sm ${s.texted ? 'ghost' : 'solid'}" type="button" data-texted="${esc(s.id)}">${s.texted ? 'Undo texted' : '✓ Mark texted'}</button>`);
+  if (open) { btn.push(`<button class="sm ghost" type="button" data-copy="${esc(s.id)}">Copy message</button>`); if (s.emails.length) btn.push(`<button class="sm ghost" type="button" data-resend="${esc(s.id)}">${s.emailed ? 'Email again' : 'Send email'}</button>`); btn.push(`<button class="sm" type="button" data-set="${esc(s.id)}|Paid">Mark paid</button>`); }
+  if (s.waitlist && open) btn.push(`<button class="sm solid" type="button" data-offer="${esc(s.id)}">${s.offered ? 'Send again' : 'Offer a spot'}</button>`);
+  if (s.status === 'Paid') btn.push(`<button class="sm ghost" type="button" data-set="${esc(s.id)}|Waiting to pay">Undo paid</button>`);
+  btn.push(s.status === 'Cancelled' ? `<button class="sm ghost" type="button" data-set="${esc(s.id)}|Waiting to pay">Restore</button>` : `<button class="sm warn" type="button" data-set="${esc(s.id)}|Cancelled">Cancel</button>`);
+  return `<div class="row">
+    <div style="min-width:0"><div class="st">${esc(s.bochur)}</div><div class="meta">${esc(s.shiur)} · ${esc(ago(s.date))}${s.source && s.source !== 'iPad' ? ' · ' + esc(s.source) : ''}</div>
+      <div class="tags"><span class="tag">${esc(s.group)}</span>${s.waitlist && open ? '' : tag}${s.waitlist ? `<span class="tag red">Waiting list${s.waitOk ? ' · parent confirmed ✓' : ''}</span>` : ''}${s.waitlist && open && s.texted ? `<span class="tag green">✓ Texted ${esc(new Date(s.texted).toLocaleDateString([], {month:'short', day:'numeric'}))}</span>` : s.waitlist && open && s.museAsked ? `<span class="tag gold">⏳ Sent to Muse ${esc(new Date(s.museAsked).toLocaleDateString([], {month:'short', day:'numeric'}))}</span>` : ''}${s.offered && s.status !== 'Paid' ? `<span class="tag gold">✉ Sign-up link sent ${esc(new Date(s.offered).toLocaleDateString([], {month:'short', day:'numeric'}))}</span>` : ''}</div>
+      ${s.notes ? `<div class="meta" style="color:var(--red);margin-top:6px">${esc(s.notes)}</div>` : ''}</div>
+    <div style="min-width:0">${s.emails.map(e => `<div class="parent"><div class="who"><b>Email</b><span>${esc(e)}</span></div></div>`).join('')}${cells}${s.emailed ? `<div class="meta">Emailed ${esc(ago(s.emailed))}</div>` : ''}${s.offered ? `<div class="meta" style="color:#3E5C43;font-weight:700">Spot offered ${esc(ago(s.offered))}</div>` : ''}${s.texted ? `<div class="meta">Texted ${esc(ago(s.texted))}</div>` : (s.typedCell && open ? `<div class="meta" style="color:#B5533F;font-weight:700">Not texted yet</div>` : '')}</div>
+    <div class="rowbtns">${btn.join('')}</div></div>`;
+}
+if (pinStore) {
+  S.pin = pinStore;
+  try { const c = JSON.parse(store.get('yoecStaffData') || 'null'); if (c && c.d) { S.data = c.d; S.ok = true; S.synced = c.t; render(); } } catch (e) {}
+  if (!S.ok) $app.innerHTML = '<div class="empty">Loading…</div>';
+  load();
+} else render();
+setInterval(() => { if (S.ok && document.visibilityState === 'visible' && !S.busy) load(); }, 120000);
+document.addEventListener('visibilitychange', () => { if (S.ok && document.visibilityState === 'visible' && Date.now() - (S.synced || 0) > 30000) load(); });
+})();
+
+</script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body>
+</html>
