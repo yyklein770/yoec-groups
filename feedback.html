@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#F6F0E2"><title>Group feedback</title><link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(inter.woff2) format("woff2")}
+*{box-sizing:border-box}html{background:#F4EFE3;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:#2A2A20;font:400 19px/1.45 -apple-system,BlinkMacSystemFont,Inter,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;background:radial-gradient(620px 460px at 0 0,rgba(227,174,59,.28),transparent 70%),radial-gradient(640px 520px at 100% 130px,rgba(62,92,67,.22),transparent 70%);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+main{max-width:780px;margin:0 auto;padding:24px 20px 60px;display:grid;gap:22px}
+.hd{display:flex;justify-content:space-between;align-items:flex-start}.hd img{height:78px;border-radius:12px}.hd span{font-family:'Times New Roman',serif;color:#3E5C43;font-size:20px}
+h1{margin:0;font-size:36px;line-height:1.15;color:#3E5C43}h2{margin:0 0 12px;font-size:23px;line-height:1.25;color:#3E5C43}p{margin:0}
+button,textarea,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid #E3AE3B;outline-offset:2px}
+.sec{background:rgba(255,255,255,.76);border:1px solid #fff;border-radius:24px;padding:22px;box-shadow:0 14px 34px -22px rgba(47,71,51,.5)}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.o{border:1.5px solid rgba(62,92,67,.22);background:#fff;border-radius:18px;min-height:64px;padding:10px 16px;font-weight:600;text-align:left}
+.o[disabled]{opacity:.6;cursor:default}.o small{display:block;font-weight:400;color:#655C48;font-size:15px}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.row .o{text-align:center;padding:8px}.five{grid-template-columns:repeat(5,1fr)}
+.o[aria-pressed=true]{background:#3E5C43;color:#fff;border-color:#3E5C43}
+.st{border:0;background:none;padding:0;color:#D9D2BF;min-height:72px}.st svg{width:min(64px,100%);height:64px;fill:currentColor}.st.on{color:#E3AE3B}
+textarea,input{width:100%;border-radius:16px;border:1.5px solid rgba(62,92,67,.25);background:#fff;padding:14px 16px}textarea{min-height:100px}
+.go{border:0;border-radius:20px;min-height:68px;background:linear-gradient(160deg,#4F7556,#36523B);color:#fff;font-weight:600;font-size:23px;width:100%}.go[disabled]{opacity:.6}
+.back{border:0;background:none;font-weight:600;color:#3E5C43;min-height:48px;padding:0;justify-self:start}.err{color:#A8452F;font-weight:600}
+</style></head><body><main id="m"></main>
+<script>
+(() => {
+const API='https://script.google.com/macros/s/AKfycbyOcBXu3t83guRHCaLwcRc4m6u7O0gXnRzRB1zK9wtuJ4_npG7stK20A9OtkTLMN6pg/exec',m=document.getElementById('m'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const call=(fn,...args)=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args})}).then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error);return j.data});
+const [g,k]=location.hash.slice(1).split('/').map(decodeURIComponent);let D,tm;
+const top='<div class="hd"><img src="logo.png" alt="YOEC Extracurricular"><span lang="he" dir="rtl">ב״ה</span></div>',star='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.900 6 6.600.900-4.800 4.600 1.200 6.500L12 17.300l-5.900 3.200 1.200-6.500L2.500 9.400l6.600-.900z"/></svg>';
+function load(){m.innerHTML=top+'<p>Opening…</p>';call('fbInfo',g,k).then(d=>{D=d;names()}).catch(e=>{m.innerHTML=top+`<div class="sec"><h1>Not open right now</h1><p>${esc(/fetch/i.test(e.message)?'There’s no internet connection. Try again in a minute.':e.message)}</p></div>`})}
+function names(){clearTimeout(tm);scrollTo(0,0);const ord=s=>/alef|aleph/i.test(s)?1:/beis|bet/i.test(s)?2:/gimm?el/i.test(s)?3:4;D.who.sort((a,b)=>ord(a.shiur)-ord(b.shiur)||a.name.localeCompare(b.name));
+ m.innerHTML=top+`<h1>How was ${esc(D.group)}?</h1><p>Tap your name. It takes one minute, and Rabbi Klein reads every answer.</p><div class="names">${D.who.map(w=>`<button class="o" data-i="${esc(w.id)}" ${w.done?'disabled':''}>${esc(w.name)}<small>${w.done?'Answered ✓':esc(/shiur|zal/i.test(w.shiur)?w.shiur:'Shiur '+w.shiur)}</small></button>`).join('')||'<p>No names yet.</p>'}</div>`;
+ m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>form(D.who.find(w=>w.id===b.dataset.i)))}
+function form(w){const a={id:w.id};scrollTo(0,0);clearTimeout(tm);const idle=()=>{clearTimeout(tm);tm=setTimeout(names,180000)};idle();m.oninput=m.onclick=idle;
+ const ch=(k,l)=>`<div class="row">${l.map(x=>`<button type="button" class="o" data-k="${k}" data-v="${x}" aria-pressed="false">${x}</button>`).join('')}</div>`;
+ m.innerHTML=top+`<button class="back" id="bk">‹ Not ${esc(w.name.split(' ')[0])}?</button><h1>${esc(D.group)}</h1>
+ <div class="sec"><h2>How was it?</h2><div class="row five">${[1,2,3,4,5].map(n=>`<button type="button" class="o st" data-n="${n}" aria-label="${n} out of 5">${star}</button>`).join('')}</div></div>
+ <div class="sec"><h2>Would you do it again?</h2>${ch('again',['Yes','Maybe','No'])}</div><div class="sec"><h2>How was the level?</h2>${ch('level',['Too easy','Just right','Too hard'])}</div>
+ <div class="sec"><h2><label for="li">What did you like most?</label></h2><textarea id="li" maxlength="500"></textarea></div><div class="sec"><h2><label for="cg">What should we change?</label></h2><textarea id="cg" maxlength="500"></textarea></div><div class="sec"><h2><label for="nx">What group would you want next?</label></h2><input id="nx" maxlength="200" autocomplete="off"></div>
+ <p class="err" id="er" role="alert"></p><button class="go" id="go">Send</button>`;
+ document.getElementById('bk').onclick=e=>{e.stopPropagation();names()};
+ m.querySelectorAll('[data-n]').forEach(b=>b.addEventListener('click',()=>{a.stars=+b.dataset.n;m.querySelectorAll('[data-n]').forEach(x=>x.classList.toggle('on',+x.dataset.n<=a.stars))}));
+ m.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>{a[b.dataset.k]=b.dataset.v;m.querySelectorAll(`[data-k=${b.dataset.k}]`).forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+ const go=document.getElementById('go'),er=document.getElementById('er');go.onclick=()=>{if(!a.stars){er.textContent='Tap the stars first.';m.querySelector('.st').scrollIntoView({block:'center',behavior:'smooth'});return}
+  a.liked=li.value.trim();a.change=cg.value.trim();a.next=nx.value.trim();go.disabled=true;go.textContent='Sending…';call('fbSubmit',g,k,a).then(()=>{w.done=true;clearTimeout(tm);m.oninput=m.onclick=null;scrollTo(0,0);m.innerHTML=top+`<div class="sec" style="text-align:center;padding:48px 22px"><h1>Thank you, ${esc(w.name.split(' ')[0])}!</h1><p style="margin:10px 0 24px">Your answers will help us make the next groups even better.</p><button class="go" id="dn">Done</button></div>`;document.getElementById('dn').onclick=names;tm=setTimeout(names,8000)}).catch(e=>{go.disabled=false;go.textContent='Send';er.textContent=/already/.test(e.message)?e.message:'That didn’t send. Try again.'})}}
+load();
+})();
+</script></body></html>
