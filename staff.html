@@ -1273,7 +1273,9 @@ if (S.pin) {
   load();
 } else render();
 setInterval(() => { if (!S.data) return; if (document.visibilityState === 'visible' && Date.now() - S.synced > 110000 && !S.syncing) refresh(); else paintSync(); }, 30000);
-document.addEventListener('visibilitychange', () => { if (S.data && document.visibilityState === 'visible' && Date.now() - S.synced > 30000 && !S.syncing) refresh(); });
+S.freshCal = true; // opening the app, or coming back to it from Google Calendar, checks the calendar right away
+let calAt = Date.now(); const back = () => { if (!S.data || document.visibilityState !== 'visible' || Date.now() - calAt < 8000) return; calAt = Date.now(); if (Date.now() - S.synced > 30000 && !S.syncing) { S.freshCal = true; refresh(); } else loadCal(true); };
+document.addEventListener('visibilitychange', back); addEventListener('focus', back);
 if ('serviceWorker' in navigator) { // a new version takes over by itself, but never in the middle of something
   const had = !!navigator.serviceWorker.controller; let fresh = false;
   const swap = () => { if (fresh && !S.stack.length && !S.saving && !S.pending.size && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) { fresh = false; location.reload(); } };
