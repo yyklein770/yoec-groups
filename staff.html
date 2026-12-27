@@ -1109,7 +1109,12 @@ if (S.pin) {
 } else render();
 setInterval(() => { if (!S.data) return; if (document.visibilityState === 'visible' && Date.now() - S.synced > 110000 && !S.syncing) refresh(); else paintSync(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (S.data && document.visibilityState === 'visible' && Date.now() - S.synced > 30000 && !S.syncing) refresh(); });
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) { // a new version takes over by itself, but never in the middle of something
+  const had = !!navigator.serviceWorker.controller; let fresh = false;
+  const swap = () => { if (fresh && !S.stack.length && !S.saving && !S.pending.size && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) { fresh = false; location.reload(); } };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) { fresh = true; swap(); } }); setInterval(swap, 5000);
+  navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(r => document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update().catch(() => {}); })).catch(() => {});
+}
 })();
 </script>
 </body>
