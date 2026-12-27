@@ -381,6 +381,7 @@ dialog.tall{height:min(94vh,900px);height:min(94dvh,900px);max-height:none}
   #print .pd{display:flex;justify-content:space-between;font-size:calc(10.5pt*var(--k));line-height:1.3;color:#8A8675;margin:0 1pt calc(4pt*var(--k))}#print .pd b{font-weight:600;color:#4A4A3C}
   #print .pc{box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;height:calc(27.5pt*var(--k));margin-bottom:calc(4pt*var(--k));padding:0 9pt;border-radius:6pt;background:var(--b,#F1EDE2);white-space:nowrap;overflow:hidden;line-height:1.16}#print .pc b{font-size:calc(12pt*var(--k));font-weight:700;color:var(--a,#5C5340)}#print .pc span{font-size:calc(9.5pt*var(--k));color:#3A3A30}
   #print .pt .poff{background:#F7F3E8}#print .pt .pjn{border-left-color:#F7F3E8}#print .pn{position:absolute;left:0;top:calc(14pt*var(--k));bottom:0;display:grid;place-items:center;font:700 calc(16pt*var(--k))/1 Quicksand,Inter,sans-serif;color:#9A8F72;z-index:1}
+  #print.poster.ltr{width:8.5in;height:11in;padding:.36in .41in .3in}#print.poster.ltr .hd{height:.86in;margin-bottom:.12in}#print.poster.ltr .hd img{height:.84in}#print.poster.ltr .hd h1{font-size:28pt;white-space:nowrap}#print.poster.ltr .hd p{font-size:12pt;margin-top:4pt;color:#726F62}
   #print .sg{display:grid;gap:18pt;justify-content:center;font-family:Quicksand,Inter,sans-serif;padding-top:8pt}
   #print .sg h2{box-sizing:border-box;height:56pt;margin:0 0 4pt;padding:0 0 8pt;border-bottom:5pt solid var(--a);color:var(--a);display:flex;align-items:flex-end;font:700 var(--sh)/1.1 Quicksand,Inter,sans-serif}
   #print .sg h3{box-sizing:border-box;height:27pt;margin:0;padding:11pt 0 0;font:700 12.5pt/1 Quicksand,Inter,sans-serif;color:var(--a)}
@@ -1309,18 +1310,18 @@ async function printPoster(html, title, vars, png){ // one 11 x 17 page, through
 }
 // the same sign as a picture: 3264 x 2112, drawn here in the browser, so no name leaves the computer
 const asData = u => fetch(u).then(r => r.blob()).then(b => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(b); }));
-async function posterPng(html, title, vars){
-  const W = 1632, H = 1056, X = 'http://www.w3.org/1999/xhtml', V = 'http://www.w3.org/2000/svg'; toast('Making the picture…');
+async function posterPng(html, title, vars, letter){
+  const W = letter ? 816 : 1632, H = 1056, Z = letter ? 3 : 2, X = 'http://www.w3.org/1999/xhtml', V = 'http://www.w3.org/2000/svg'; toast('Making the picture…');
   try {
     const [q6, q7, inter, logo] = await Promise.all(['quicksand-600.woff2', 'quicksand-700.woff2', 'inter.woff2', 'logo-clear.png'].map(asData));
     const face = (n, w, d) => `@font-face{font-family:${n};font-weight:${w};src:url(${d}) format("woff2")}`;
     let base = '', pr = ''; [...document.styleSheets].forEach(sh => { let rs = []; try { rs = [...sh.cssRules]; } catch (x) {} rs.forEach(x => { if (x.type === 1) base += x.cssText; else if (x.type === 4 && x.conditionText === 'print') [...x.cssRules].forEach(y => { if (/^#print/.test(y.selectorText || '')) pr += y.cssText; }); }); });
     const svg = document.createElementNS(V, 'svg'), fo = document.createElementNS(V, 'foreignObject'), st = document.createElementNS(X, 'style'), box = document.createElementNS(X, 'div');
-    svg.setAttribute('width', W * 2); svg.setAttribute('height', H * 2); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); fo.setAttribute('width', W); fo.setAttribute('height', H);
+    svg.setAttribute('width', W * Z); svg.setAttribute('height', H * Z); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); fo.setAttribute('width', W); fo.setAttribute('height', H);
     st.textContent = face('Quicksand', 600, q6) + face('Quicksand', 700, q7) + face('Inter', '100 900', inter) + base + pr;
-    box.id = 'print'; box.className = 'poster'; Object.entries(vars).forEach(([k, v]) => box.style.setProperty(k, v)); box.innerHTML = html; box.querySelector('img').src = logo; fo.append(st, box); svg.append(fo);
+    box.id = 'print'; box.className = letter ? 'poster ltr' : 'poster'; Object.entries(vars).forEach(([k, v]) => box.style.setProperty(k, v)); box.innerHTML = html; box.querySelector('img').src = logo; fo.append(st, box); svg.append(fo);
     const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg)); await im.decode(); await new Promise(z => setTimeout(z, 150)); // fonts inside the picture settle
-    const c = document.createElement('canvas'); c.width = W * 2; c.height = H * 2; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+    const c = document.createElement('canvas'); c.width = W * Z; c.height = H * Z; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
     const b = await new Promise((ok, no) => c.toBlob(x => x ? ok(x) : no(), 'image/png')), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = title + '.png'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); toast('Saved to your downloads');
   } catch (x) { toast('The picture didn’t work in this browser. Try Chrome, or save as PDF'); }
 }
@@ -1333,20 +1334,33 @@ function signParts(p){ // Group 1 and Group 2 sit under one title; until anyone 
   return [...sl.map((x, k) => ({l:slotName(p, k), n:ppl(members(p, k))})), ...(left.length ? [{l:'Group not set yet', n:ppl(left)}] : [])].filter(x => x.n.length);
 }
 SHEETS.sign = () => { const gs = signGroups(), split = p => slots(p).length > 1 ? unplaced(p).length : 0;
-  return {title:'Names sign', sub:'Choose the groups to put on it', body:`<div class="box">${gs.map(p => `<label class="sw"><span>${esc(pname(p))}<small>${bochurim(paidIn(p).length)}${split(p) ? `. ${split(p) === paidIn(p).length ? 'Not split into groups yet' : split(p) + ' not in a group yet'}` : slots(p).length > 1 ? `, in ${slots(p).length} groups` : ''}</small></span><input type="checkbox" role="switch" data-sg="${esc(p.id)}"${signOn(p) ? ' checked' : ''}></label>`).join('')}</div><button type="button" class="b p" id="sgo">${ic('sheet')}Save as PDF</button><button type="button" class="b" id="sgi">${ic('sheet')}Save as PNG</button>`,
-    bind: el => { el.querySelectorAll('[data-sg]').forEach(b => b.onchange = () => store.set('yoecSign', JSON.stringify({...signOff(), [b.dataset.sg]:b.checked}))); $('sgo').onclick = () => signPdf(); $('sgi').onclick = () => signPdf(true); }}; };
-async function signPdf(png){
+  return {title:'Names sign', sub:'Choose the groups to put on it', body:`<div class="box">${gs.map(p => `<label class="sw"><span>${esc(pname(p))}<small>${bochurim(paidIn(p).length)}${split(p) ? `. ${split(p) === paidIn(p).length ? 'Not split into groups yet' : split(p) + ' not in a group yet'}` : slots(p).length > 1 ? `, in ${slots(p).length} groups` : ''}</small></span><input type="checkbox" role="switch" data-sg="${esc(p.id)}"${signOn(p) ? ' checked' : ''}></label>`).join('')}</div><button type="button" class="b p" id="sgo">${ic('sheet')}Save as PDF</button><button type="button" class="b" id="sgi">${ic('sheet')}Save as PNG</button><button type="button" class="b" id="sg2">${ic('sheet')}PNG on 2 letter pages</button>`,
+    bind: el => { el.querySelectorAll('[data-sg]').forEach(b => b.onchange = () => store.set('yoecSign', JSON.stringify({...signOff(), [b.dataset.sg]:b.checked}))); $('sgo').onclick = () => signPdf(); $('sgi').onclick = () => signPdf(true); $('sg2').onclick = () => signPdf(true, true); }}; };
+async function signPdf(png, letter){
   const on = signGroups().filter(signOn); if (!on.length) return toast('Choose at least one group');
   try { await Promise.all([document.fonts.load('700 20pt Quicksand'), document.fonts.load('600 20pt Quicksand')]); } catch (x) {}
   const tint = calSet().map(g => g.p.id), free = on.filter(p => !tint.includes(p.id)).map(p => p.id), cols = on.map(p => ({t:pname(p), c:TINT[(tint.includes(p.id) ? tint.indexOf(p.id) : tint.length + free.indexOf(p.id)) % TINT.length][0], ps:signParts(p)}));
   const gap = 18, w = Math.min(250, (1137 - gap * (cols.length - 1)) / cols.length), all = cols.flatMap(c => c.ps.flatMap(x => x.n)), SUB = 27;
   const cx = document.createElement('canvas').getContext('2d'), wide = a => { cx.font = '700 100px Quicksand, Inter, sans-serif'; return Math.max(1, ...a.map(n => cx.measureText(n).width)) / 100; };
+  if (letter) return signLetter(cols, wide);
   // the longest list sets the height of a line for everybody, the longest name sets the size of the letters
   const row = Math.min(48, ...cols.map(c => (548 - (c.ps[0].l ? c.ps.length * SUB : 0)) / c.ps.reduce((t, x) => t + x.n.length, 0))), side = row < 31, y = Math.min(12, row * (side ? .42 : .26)), f = side ? Math.min(row * .55, (w - 8) / wide(all.map(x => x.n + ' ' + x.y))) : Math.min(16, row * .345, (w - 2) / wide(all.map(x => x.n)));
-  const hd = Math.min(20, (w - 2) / wide(cols.flatMap(c => c.t.split(/\s+(?!&)/)))), who = S.round === 'all' ? 'Groups' : S.round + ' Groups', nb = t => esc(t).replace(/ (\d+)$/, '&nbsp;$1');
+  const hd = Math.min(20, (w - 2) / wide(cols.flatMap(c => c.t.split(/\s+(?!&)/)))), who = S.round === 'all' ? 'Groups' : S.round + ' Groups';
   printPoster(`<div class="hd"><img src="logo-clear.png" alt=""><div><h1>${esc(who)}</h1></div><span lang="he" dir="rtl">ב״ה</span></div>
-    <div class="sg${side ? ' side' : ''}" style="grid-template-columns:repeat(${cols.length},${w.toFixed(1)}pt)">${cols.map(c => `<div class="sgc" style="--a:${c.c}"><h2>${nb(c.t)}</h2>${c.ps.map(x => `${x.l ? `<h3>${esc(x.l)}</h3>` : ''}<ul>${x.n.map(b => `<li><b>${esc(b.n)}</b><small>${esc(b.y)}</small></li>`).join('')}</ul>`).join('')}</div>`).join('')}</div>`,
+    <div class="sg${side ? ' side' : ''}" style="grid-template-columns:repeat(${cols.length},${w.toFixed(1)}pt)">${cols.map(signCol).join('')}</div>`,
     `YOEC ${who}`, {'--row':row.toFixed(1) + 'pt', '--nb':f.toFixed(1) + 'pt', '--ny':Math.min(y, f * .8).toFixed(1) + 'pt', '--sh':hd.toFixed(1) + 'pt'}, png);
+}
+const signCol = c => `<div class="sgc" style="--a:${c.c}"><h2>${esc(c.t).replace(/ (\d+)$/, '&nbsp;$1')}</h2>${c.ps.map(x => `${x.l ? `<h3>${esc(x.l)}</h3>` : ''}<ul>${x.n.map(b => `<li><b>${esc(b.n)}</b><small>${esc(b.y)}</small></li>`).join('')}</ul>`).join('')}</div>`;
+// two letter pages for a small board: half the groups on each, the same size letters on both
+async function signLetter(cols, wide){
+  const half = Math.ceil(cols.length / 2), pages = [cols.slice(0, half), cols.slice(half)].filter(a => a.length), IN = 552, gap = 18, who = S.round === 'all' ? 'Groups' : S.round + ' Groups';
+  const need = c => wide(c.ps.flatMap(x => x.n.map(b => b.n))), row = Math.min(50, ...cols.map(c => (578 - (c.ps[0].l ? c.ps.length * 27 : 0)) / c.ps.reduce((t, x) => t + x.n.length, 0)));
+  // each column is as wide as its own longest name needs, which leaves bigger letters for everybody
+  const f = Math.min(18, row * .36, ...pages.map(a => (IN - gap * (a.length - 1) - 4 * a.length) / a.reduce((t, c) => t + need(c), 0)));
+  const ws = pages.map(a => { const w = a.map(c => need(c) * f + 4), more = Math.min(60, (IN - gap * (a.length - 1) - w.reduce((x, y) => x + y, 0)) / a.length); return w.map(x => x + more); });
+  const hd = Math.min(20, ...pages.flatMap((a, i) => a.map((c, k) => (ws[i][k] - 2) / wide(c.t.split(/\s+(?!&)/)))));
+  for (let i = 0; i < pages.length; i++) await posterPng(`<div class="hd"><img src="logo-clear.png" alt=""><div><h1>${esc(who)}</h1>${pages.length > 1 ? `<p>Page ${i + 1} of ${pages.length}</p>` : ''}</div><span lang="he" dir="rtl">ב״ה</span></div><div class="sg" style="grid-template-columns:${ws[i].map(x => x.toFixed(1) + 'pt').join(' ')}">${pages[i].map(signCol).join('')}</div>`,
+    `YOEC ${who}${pages.length > 1 ? ` - Page ${i + 1} of ${pages.length}` : ''}`, {'--row':row.toFixed(1) + 'pt', '--nb':f.toFixed(1) + 'pt', '--ny':Math.min(12, f * .78).toFixed(1) + 'pt', '--sh':hd.toFixed(1) + 'pt'}, true);
 }
 
 
