@@ -219,6 +219,7 @@ span.dt{display:grid;place-items:center;min-height:38px;font-size:14px}.dt.pst1{
 .askb{padding:14px 16px;display:grid;gap:12px}.askr{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-weight:600;font-size:16.5px;color:var(--green)}
 .askr select,.askr input{height:46px;border-radius:13px;border:1.5px solid rgba(62,92,67,.25);background:#fff;padding:0 12px;font-size:16px;font-weight:600;color:var(--ink);max-width:100%}.askr select{flex:0 1 320px}
 .askb .nts button{font-size:14px}.askb .nts [aria-pressed=true]{box-shadow:inset 0 0 0 2.5px var(--green)}
+.cal .offd{background:repeating-linear-gradient(135deg,#F1EDE2 0 10px,#F7F4EB 10px 20px)}.offn{font-weight:600;font-size:15px;color:#5C5340;background:#E4DDCB;border-radius:9px;padding:8px 10px;text-align:center}
 
 /* ---------- groups: from idea to feedback ---------- */
 .two{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:5px;border-radius:18px}
@@ -365,12 +366,12 @@ dialog.tall{height:min(94vh,900px);height:min(94dvh,900px);max-height:none}
   #print h2{font-size:15pt;margin:0;color:#3E5C43}#print p{margin:2pt 0 6pt}#print ol{columns:3;margin:0;padding-left:18pt}
   #print.land{padding:.32in .38in;font-size:9.5pt;line-height:1.3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #print.land .hd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:8pt}#print.land .hd img{height:.68in}#print.land .hd h1{margin:0;font-size:23pt}#print.land .hd span{text-align:right;align-self:start;font-size:12pt}
-  #print .cal{min-width:0;border:1.2pt solid #3E5C43;border-radius:8pt;overflow:hidden}
+  #print .cal{zoom:var(--fit,1);min-width:0;border:1.2pt solid #3E5C43;border-radius:8pt;overflow:hidden}
   #print .cal th{background:#3E5C43;color:#fff;font-size:12pt;padding:5pt 8pt;text-align:center}
   #print .cal td{height:.82in;padding:4pt 5pt 5pt;border-color:#C9D4CA;opacity:1;background:#fff}#print .cal tr{break-inside:avoid}
   #print .cd{font-size:10pt;color:#2A2A20;font-weight:600;margin-bottom:3pt}
   #print .ce{padding:3pt 6pt;margin-top:3pt;font-size:9pt;border-left-width:4pt;border-radius:5pt;font-family:inherit}#print .ce b{font-size:10.5pt}#print .ce i{line-height:1.2}#print .ce span{white-space:nowrap}
-  #print.tight .cal td{height:.6in;padding:3pt 4pt}#print.tight .ce{padding:2pt 5pt;font-size:8.3pt;margin-top:2pt}#print.tight .ce b{font-size:9.5pt}#print.tight .hd img{height:.55in}
+  #print .cal .offd{background:#F1EDE2}#print .offn{font-size:10.5pt;padding:5pt;border-radius:5pt}
 }
 
 
@@ -781,12 +782,16 @@ const nightsOf = sl => { const u = sl.ev.filter(e => e.d >= today()), n = [...ne
 const most = a => a.length ? [...new Set(a)].map(x => [x, a.filter(y => y === x).length]).sort((x, y) => y[1] - x[1])[0][0] : '';
 const timeOf = sl => most(sl.ev.map(times).filter(Boolean)), roomOf = sl => most(sl.ev.map(e => e.room).filter(Boolean));
 const who = s => s.bochur + '|' + s.shiur, mins = t => { const [h, m] = (t || '0:0').split(':').map(Number); return h * 60 + m; };
+// days off: whole-day or longer blocks on the main calendar (Winter Break, Yud Shevat…)
+const offs = () => ((S.cal && S.cal.events) || []).filter(e => !/group\.calendar\.google\.com$/.test(e.c) && (!e.from || e.u || e.from === '00:00' && e.to === '00:00'));
+const offOn = d => [...new Set(offs().filter(e => d >= e.d && d <= (e.u || e.d)).map(e => e.t))];
 function clashes(all){ // by actual date, from today on
   const byDay = {}, C = {}; plans().filter(p => sched(p)).forEach(p => slots(p).forEach((s, i) => { const m = members(p, i); s.ev.filter(e => e.d >= today()).forEach(e => (byDay[e.d] = byDay[e.d] || []).push({p, i, e, m, n:[pname(p), slotName(p, i)].filter(Boolean).join(', ')})); }));
   const add = (k, ids, head, d) => { const c = C[k] = C[k] || {k, ids, head, d:[]}; if (!c.d.includes(d)) c.d.push(d); };
   Object.keys(byDay).sort().forEach(d => { const a = byDay[d].sort((x, y) => x.n < y.n ? -1 : 1); a.forEach((x, n) => a.slice(n + 1).forEach(y => {
     if (x.p !== y.p) x.m.filter(s => y.m.some(z => who(z) === who(s))).forEach(s => add(who(s) + '~' + x.n + '~' + y.n, [x.p.id, y.p.id], `${s.bochur} has ${x.n} and ${y.n}`, d));
     if (x.e.room && x.e.room.toLowerCase() === y.e.room.toLowerCase() && mins(x.e.from) < mins(y.e.to || '23:59') && mins(y.e.from) < mins(x.e.to || '23:59')) add('room~' + x.n + '~' + y.n, [x.p.id, y.p.id], `${x.n} and ${y.n} are both in ${x.e.room}`, d); })); });
+  Object.keys(byDay).forEach(d => offOn(d).forEach(o => byDay[d].forEach(x => add('off~' + x.n + '~' + o, [x.p.id], `${x.n} has a class during ${o},`, d))));
   const ok = new Set(plans().flatMap(p => p.okC || [])); return Object.values(C).map(c => ({...c, k:c.k + '~' + c.d.join(), t:`${c.head} on ${c.d.map(wd).join(' and ')}`})).filter(c => all || !ok.has(c.k));
 }
 const clashBox = cl => cl.length ? `<div class="info red"><b>${cl.length === 1 ? 'One conflict' : cl.length + ' conflicts'}</b>${cl.map(c => `<div class="cf"><span>${esc(c.t)}</span><button type="button" class="minib" data-ok1="${esc(c.k)}|||${esc(c.ids[0])}">It’s fine</button></div>`).join('')}</div>` : '';
@@ -957,7 +962,7 @@ function stepBody(p, n){
     ${nd && sl.length === 1 && sl[0].ev.length >= nd * 2 - 1 ? `<div class="info">If this is really two groups, name them in Google Calendar, like “${esc(pname(p))} - Group 1” and “${esc(pname(p))} - Group 2”.</div>` : ''}
     ${sl.length > 1 ? `<div class="fld"><span class="lb">Who’s in which group</span></div><div class="box">${paidIn(p).map(s => { const k = slotOf(p, s); return `<div class="nm"><div class="m">${esc(s.bochur)}<small>${esc(shiurL(s))}</small></div><div class="pick">${sl.map((x, i) => `<button type="button" data-as="${esc(s.id)}|${i}" aria-pressed="${k === i}" aria-label="${esc(x.label)}">${i + 1}</button>`).join('')}</div></div>`; }).join('') || '<div class="empty">No one paid yet.</div>'}</div>${unplaced(p).length ? '<button type="button" class="b lt" data-x="split">Split them for me</button><div class="hint">Keeps the groups even and avoids dates they already have another group.</div>' : ''}` : ''}
     ${few && paidIn(p).length ? `<div class="fld"><span class="lb">Which nights work</span></div><div class="nts">${nightLoad(p).map((b, i) => { const k = Object.keys(b).length; return `<button type="button" data-nt="${i}" class="${k ? 'bz' : ''}"><b>${DN[i]}</b>${k ? k + ' busy' : 'Free'}</button>`; }).join('')}</div><div class="hint" id="ntx">Tap a night to see who’s busy.</div>` : ''}
-    ${sl.length ? museBox(p) : ''}${gcal}${sl.length ? pubBtns : ''}<div class="fld"><label for="f_cal">Calendar</label><select id="f_cal" data-f="cal"><option value="">${c && !p.cal ? esc(c.name) : 'Choose a calendar'}</option>${S.cal.cals.map(z => `<option value="${esc(z.id)}"${p.cal === z.id ? ' selected' : ''}>${esc(z.name)}</option>`).join('')}</select></div>`; }
+    ${sl.length ? museBox(p) : ''}${gcal}${sl.length ? pubBtns : ''}<details class="dns"><summary>From ${c ? esc(c.name) : 'no calendar'}. Wrong one?</summary><div class="fld"><label for="f_cal">Calendar</label><select id="f_cal" data-f="cal"><option value="">Find it by name</option>${S.cal.cals.map(z => `<option value="${esc(z.id)}"${p.cal === z.id ? ' selected' : ''}>${esc(z.name)}</option>`).join('')}</select></div></details>`; }
   if (n === 7) { const z = sessionsOf(p); return z.length ? `<div class="box">${z.map(x => `<div class="nm" ${x.d < today() ? 'style="opacity:.6"' : ''}><div class="m">${wd(x.d)}<small>${[slotName(p, x.i), times(x.e), x.e.room].filter(Boolean).map(esc).join(' · ')}</small></div>${x.d < today() ? '<span class="ok">Done</span>' : x.d === today() ? '<span class="wait">Today</span>' : ''}</div>`).join('')}</div>` : '<div class="hint">Add the dates in Google Calendar and they’ll show here.</div>'; }
   const f = fbOf(p), t = paidIn(p).length, cnt = (k, v) => f.filter(x => x[k] === v).length;
   return `${g ? `<label class="sw box" style="padding-inline:14px">Feedback page is open<input type="checkbox" role="switch" data-fb ${p.fbOpen ? 'checked' : ''}></label>` : ''}${p.fbOpen && p.fbKey ? `<a class="b p" href="${esc(fbLink(p))}" target="_blank" rel="noopener">Open the feedback page</a><button type="button" class="b" data-x="fblink">${ic('copy')}Copy the link for the iPad</button>` : ''}
@@ -1177,7 +1182,7 @@ function renderToday(){
   m.innerHTML = `<h2 class="big1">${DFULL[d8(t).getDay()]}, ${d8(t).toLocaleDateString('en-US', {month:'long', day:'numeric'})}</h2>
     ${now.length ? `<div class="list glass">${now.map(classRow).join('')}</div>` : '<div class="glass empty" style="padding-block:22px">No groups today.</div>'}
     ${cl.length ? `<div class="info red"><b>${cl.length === 1 ? 'One conflict' : cl.length + ' conflicts'}</b>${cl.map(c => `<br>${esc(c.t)}`).join('')}</div>` : ''}
-    ${days.length ? `<h2 class="big1" style="margin-top:10px">Coming up</h2>${days.map(d => `<h3 class="dh">${wd(d)}</h3><div class="list glass">${later.filter(x => x.d === d).map(classRow).join('')}</div>`).join('')}` : ''}`;
+    ${days.length ? `<h2 class="big1" style="margin-top:10px">Coming up</h2>${days.map(d => `<h3 class="dh">${wd(d)}${offOn(d).length ? ' · ' + esc(nice(offOn(d))) : ''}</h3><div class="list glass">${later.filter(x => x.d === d).map(classRow).join('')}</div>`).join('')}` : ''}`;
   bindClass(m);
 }
 function renderPhoneGroups(){
@@ -1223,7 +1228,7 @@ function calSet(){ // this session's groups, plus anything else still running
 function calGrid(from){
   const set = calSet(), all = set.flatMap(g => g.ses.map(x => ({...x, p:g.p, c:g.c}))).filter(x => !from || x.d >= from).sort((a, b) => a.d + a.e.from < b.d + b.e.from ? -1 : 1), off = all.filter(x => d8(x.d).getDay() > 4), weeks = [];
   if (all.length) { let w = addD(all[0].d, -d8(all[0].d).getDay()); const end = all[all.length - 1].d; while (w <= end && weeks.length < 60) { weeks.push([0,1,2,3,4].map(i => addD(w, i))); w = addD(w, 7); } }
-  const cell = d => `<td class="${d === today() ? 'td' : d < today() ? 'old' : ''}"><div class="cd"><span>${dstr(d)}</span><span lang="he" dir="rtl">${heb(d)}</span></div>${all.filter(x => x.d === d).map(x => `<button type="button" class="ce" data-cg="${esc(x.p.id)}" style="--a:${x.c[0]};--b:${x.c[1]}"><b>${esc(pname(x.p))}</b>${slotName(x.p, x.i) ? `<i>${esc(slotName(x.p, x.i))}</i>` : ''}<span>${esc([times(x.e), x.e.room].filter(Boolean).join(' · '))}</span></button>`).join('')}</td>`;
+  const cell = d => `<td class="${d === today() ? 'td' : d < today() ? 'old' : ''}${offOn(d).length ? ' offd' : ''}"><div class="cd"><span>${dstr(d)}</span><span lang="he" dir="rtl">${heb(d)}</span></div>${offOn(d).map(o => `<div class="offn">${esc(o)}</div>`).join('')}${all.filter(x => x.d === d).map(x => `<button type="button" class="ce" data-cg="${esc(x.p.id)}" style="--a:${x.c[0]};--b:${x.c[1]}"><b>${esc(pname(x.p))}</b>${slotName(x.p, x.i) ? `<i>${esc(slotName(x.p, x.i))}</i>` : ''}<span>${esc([times(x.e), x.e.room].filter(Boolean).join(' · '))}</span></button>`).join('')}</td>`;
   return {all, off, html:weeks.length ? `<table class="cal"><thead><tr>${DFULL.slice(0, 5).map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${weeks.map(w => `<tr>${w.map(cell).join('')}</tr>`).join('')}</tbody></table>` : ''};
 }
 // "If I schedule this on a Tuesday, who has something else?"
@@ -1238,8 +1243,9 @@ function askBox(){
   if (g) {
     const nights = [0,1,2,3,4].map(n => wouldClash(g.p, g.i, d => d8(d).getDay() === n).length), day = S.wn.length > 1, c = S.wn === '' ? null : wouldClash(g.p, g.i, day ? d => d === S.wn : d => d8(d).getDay() === +S.wn), label = day ? wd(S.wn) : S.wn === '' ? '' : DFULL[+S.wn] + 's';
     const bad = c ? [...new Set(c.flatMap(x => x.w.flatMap(w => w.ds)))].sort() : [];
+    const away = day ? offOn(S.wn) : [];
     res = `<div class="nts">${nights.map((k, n) => `<button type="button" data-wn="${n}" class="${k ? 'bz' : ''}" aria-pressed="${S.wn === String(n)}"><b>${DN[n]}</b>${k ? bochurim(k) : 'No conflicts'}</button>`).join('')}</div>
-      ${c ? c.length ? `<div class="info red"><b>${label}: ${bochurim(c.length)} would have a conflict.</b>${c.map(x => `<br>${esc(x.n)}: ${esc(x.w.map(w => w.t + (day ? '' : ' (' + w.ds.map(dstr).join(', ') + ')')).join(' and '))}`).join('')}${!day && bad.length < 4 ? `<br><b>Any other ${DFULL[+S.wn]} is clear.</b>` : ''}</div>` : `<div class="calc"><b>${label}: no conflicts.</b> No one in ${esc(g.n)} has another group then.</div>` : '<div class="hint">Tap a night, or choose a date, to see who.</div>'}`;
+      ${away.length ? `<div class="info red"><b>${label} is ${esc(nice(away))}.</b></div>` : ''}${c ? c.length ? `<div class="info red"><b>${label}: ${bochurim(c.length)} would have a conflict.</b>${c.map(x => `<br>${esc(x.n)}: ${esc(x.w.map(w => w.t + (day ? '' : ' (' + w.ds.map(dstr).join(', ') + ')')).join(' and '))}`).join('')}${!day && bad.length < 4 ? `<br><b>Any other ${DFULL[+S.wn]} is clear.</b>` : ''}</div>` : `<div class="calc"><b>${label}: no conflicts.</b> No one in ${esc(g.n)} has another group then.</div>` : '<div class="hint">Tap a night, or choose a date, to see who.</div>'}`;
   }
   return `<div class="askr"><label for="wg">Will it conflict if I schedule</label><select id="wg"><option value="">Choose a group</option>${a.map(x => `<option value="${esc(x.k)}"${x.k === S.wg ? ' selected' : ''}>${esc(x.n)}</option>`).join('')}</select>${g ? `<label for="wdt">on</label><input type="date" id="wdt" min="${today()}" value="${S.wn.length > 1 ? S.wn : ''}">` : ''}</div>${res}`;
 }
@@ -1257,8 +1263,10 @@ function renderCalendar(){
 function calPdf(){ // from this week on, one landscape page
   const t = today(), dow = d8(t).getDay(), g = calGrid(addD(t, dow > 4 ? 7 - dow : -dow)); if (!g.html) return toast('There are no upcoming classes to print');
   let e = $('print'); if (!e) { e = document.createElement('div'); e.id = 'print'; document.body.append(e); }
-  const n = (g.html.match(/<tr>/g) || []).length - 1, busiest = Math.max(...g.all.map(x => g.all.filter(y => y.d === x.d).length));
-  e.className = 'land' + (n > 6 || n * busiest > 12 ? ' tight' : ''); e.innerHTML = `<style>@page{size:letter landscape;margin:0}</style><div class="hd"><img src="logo.png" alt=""><h1>${esc(calName())}</h1><span lang="he" dir="rtl">ב״ה</span></div>${g.html}`;
+  // size it to one page: add up the tallest day of each week, then shrink if it's more than the page holds
+  const wks = {}; g.all.forEach(x => { const w = addD(x.d, -d8(x.d).getDay()); wks[w] = 1; }); const ws = Object.keys(wks).sort(), rows = []; for (let w = ws[0]; w <= ws[ws.length - 1]; w = addD(w, 7)) rows.push(Math.max(62, ...[0,1,2,3,4].map(k => { const d = addD(w, k); return 26 + offOn(d).length * 27 + g.all.filter(x => x.d === d).reduce((t, x) => t + (slotName(x.p, x.i) ? 43 : 32), 0); })));
+  const fit = Math.min(1, 462 / rows.reduce((a, b) => a + b, 0));
+  e.className = 'land'; e.style.setProperty('--fit', fit.toFixed(3)); e.innerHTML = `<style>@page{size:letter landscape;margin:0}</style><div class="hd"><img src="logo.png" alt=""><h1>${esc(calName())}</h1><span lang="he" dir="rtl">ב״ה</span></div>${g.html}`;
   const old = document.title; document.title = `YOEC ${calName().replace(':', '')}`; const back = () => { document.title = old; e.className = ''; e.innerHTML = ''; removeEventListener('afterprint', back); }; addEventListener('afterprint', back); setTimeout(() => window.print(), 80);
 }
 
