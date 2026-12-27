@@ -35,7 +35,7 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
 
 /* top bar */
 .top{position:sticky;top:0;z-index:5;margin:0 -16px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;display:flex;align-items:center;gap:12px;background:rgba(248,243,231,.95);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
-.top img{height:40px;width:auto;border-radius:9px;display:block}
+.top img{height:36px;width:auto;display:block}
 .top .ttl{flex:1;min-width:0}
 .top h1{letter-spacing:-.02em;margin:0;font-size:21px;line-height:1.15;font-weight:700;color:var(--green)}
 .top .sync{font-size:13px;color:var(--muted);min-height:18px}
@@ -163,7 +163,7 @@ dialog[open]{display:flex;flex-direction:column;animation:up .24s cubic-bezier(.
 .three button{min-height:48px;padding:4px;border-radius:14px;border:1.5px solid rgba(62,92,67,.25);background:#fff;font-weight:600;font-size:14.5px;line-height:1.2}
 .three button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
 .pin{max-width:380px;margin:9vh auto 0;padding:26px 22px;display:grid;gap:18px;text-align:center}
-.pin img{height:96px;border-radius:14px;margin:0 auto}
+.pin img{height:92px;margin:0 auto}
 .pin h1{margin:0;font-size:26px;color:var(--green)}
 .pin input{height:60px;text-align:center;font-size:26px;letter-spacing:6px;border-radius:16px;border:1.5px solid rgba(62,92,67,.3);background:#fff;width:100%;font-weight:600}
 .err{color:var(--red);font-weight:600}
@@ -225,6 +225,8 @@ span.dt{display:grid;place-items:center;min-height:38px;font-size:14px}.dt.pst1{
 .askr select,.askr input{height:46px;border-radius:13px;border:1.5px solid rgba(62,92,67,.25);background:#fff;padding:0 12px;font-size:16px;font-weight:600;color:var(--ink);max-width:100%}.askr select{flex:0 1 320px}
 .askb .nts button{font-size:14px}.askb .nts [aria-pressed=true]{box-shadow:inset 0 0 0 2.5px var(--green)}
 .cal .offd{background:repeating-linear-gradient(135deg,#F1EDE2 0 10px,#F7F4EB 10px 20px)}.offn{display:grid;place-items:center;height:var(--h);margin-top:var(--g);font-weight:600;font-size:15px;line-height:1.25;color:#5C5340;background:#E4DDCB;border-radius:9px;padding:0 10px;text-align:center}.offn.whole{height:calc(var(--n)*(var(--h) + var(--g)) - var(--g))}
+
+.sw small{display:block;font-weight:400;font-size:14px;color:var(--muted);margin-top:2px}.tools .sgb{width:auto;min-height:44px;font-size:15px;flex:none;white-space:nowrap}
 
 /* ---------- groups: from idea to feedback ---------- */
 .two{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:5px;border-radius:18px}
@@ -315,7 +317,7 @@ dialog.tall{height:min(94vh,900px);height:min(94dvh,900px);max-height:none}
   .top{margin:0 -28px;padding:16px 28px 12px;background:rgba(246,241,229,.96)}
   .top img{display:none}.top h1{font-size:28px}
   .nav{left:0;top:0;bottom:0;transform:none;width:var(--side);border-radius:0;border-width:0 1px 0 0;box-shadow:none;display:flex;flex-direction:column;gap:6px;padding:18px 14px;background:rgba(255,255,255,.66)}
-  .nav .lg{display:block;width:140px;border-radius:12px;margin:0 auto 18px}
+  .nav .lg{display:block;width:150px;margin:6px auto 24px}
   .nav button{flex-direction:row;justify-content:flex-start;gap:12px;font-size:16.5px;padding:0 16px;min-height:52px;border-radius:15px}
   .nav button:not([aria-current]):hover,.item:hover,.tr button:hover{background:rgba(62,92,67,.08)}
   dialog,dialog.tall{position:fixed;inset:0 0 0 auto;margin:0;width:var(--pan);height:100vh;max-height:none;border-radius:0;border-left:1px solid var(--line);box-shadow:-24px 0 50px -34px rgba(30,45,33,.6);z-index:9}
@@ -377,6 +379,10 @@ dialog.tall{height:min(94vh,900px);height:min(94dvh,900px);max-height:none}
   #print .pd{display:flex;justify-content:space-between;font-size:calc(10.5pt*var(--k));line-height:1.3;color:#8A8675;margin:0 1pt calc(4pt*var(--k))}#print .pd b{font-weight:600;color:#4A4A3C}
   #print .pc{box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;height:calc(27.5pt*var(--k));margin-bottom:calc(4pt*var(--k));padding:0 9pt;border-radius:6pt;background:var(--b,#F1EDE2);white-space:nowrap;overflow:hidden;line-height:1.16}#print .pc b{font-size:calc(12pt*var(--k));font-weight:700;color:var(--a,#5C5340)}#print .pc span{font-size:calc(9.5pt*var(--k));color:#3A3A30}
   #print .pt .poff{background:#F7F3E8}#print .pt .pjn{border-left-color:#F7F3E8}#print .pn{position:absolute;left:0;top:calc(14pt*var(--k));bottom:0;display:grid;place-items:center;font:700 calc(16pt*var(--k))/1 Quicksand,Inter,sans-serif;color:#9A8F72;z-index:1}
+  #print .sg{display:grid;gap:12pt;justify-content:center}#print .sg section{all:unset;display:block;background:var(--b);border-radius:12pt;overflow:hidden;break-inside:avoid}
+  #print .sg h2{box-sizing:border-box;height:56pt;margin:0;padding:0 8pt;background:var(--a);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:700 var(--sh)/1.12 Quicksand,Inter,sans-serif}#print .sg h2 small{font-size:12.5pt;margin-top:3pt;font-weight:700;opacity:.92}#print .sg h2 small:empty{display:none}
+  #print .sg ul{list-style:none;margin:0;padding:4pt 13pt 8pt;height:calc(var(--row)*var(--rows) + 12pt)}#print .sg li{box-sizing:border-box;height:var(--row);display:flex;flex-direction:column;justify-content:center;white-space:nowrap;line-height:1.15;color:#2A2A20;border-top:.75pt solid rgba(60,60,40,.13)}#print .sg li:first-child{border-top:0}
+  #print .sg li b{font-size:var(--nb);font-weight:650}#print .sg li i{font-style:normal;font-size:var(--nf);color:#4A4A3C}
   #print .ft{margin-top:auto;padding-top:6pt;text-align:center;color:#3E5C43;font:700 17pt/1.2 Quicksand,Inter,sans-serif}#print .ft b{color:#B5533F}
 }
 
@@ -486,7 +492,7 @@ function render(){
   fitSec(); $nav.hidden = !S.data;
   if (!S.data) return renderPin();
   if (!$('main')) {
-    $root.innerHTML = `<header class="top"><img src="logo.png" alt="YOEC Extracurricular"><div class="ttl"><h1 id="ttl"></h1><div class="sync" id="sync" role="status"></div></div>
+    $root.innerHTML = `<header class="top"><img src="logo-clear.png" alt="YOEC Extracurricular"><div class="ttl"><h1 id="ttl"></h1><div class="sync" id="sync" role="status"></div></div>
       <span class="bh" lang="he" dir="rtl">ב״ה</span><button class="ib" id="ref" type="button" aria-label="Refresh">${ic('sync')}</button><button class="ib" id="more" type="button" aria-label="More">${ic('dots')}</button></header><main id="main"></main>`;
     $('ref').onclick = () => { S.freshCal = true; refresh(); }; $('more').onclick = () => open({k:'more'});
     $nav.onclick = e => { const b = e.target.closest('[data-sec]'); if (b) goSec(b.dataset.sec); };
@@ -499,11 +505,11 @@ function paintNav(){
   if (!$('more')) return; const bt = (k, i) => `<button type="button" data-sec="${k}"${S.sec === k ? ' aria-current="page"' : ''}>${ic(i)}<span>${TITLES[k]}</span>${AREAS[k] && dueNow(k) ? `<em aria-label="${dueNow(k)} due">${dueNow(k)}</em>` : ''}</button>`;
   const td = Object.keys(AREAS).reduce((t, k) => t + dueNow(k), 0); $nav.classList.toggle('five', PHONE.matches);
   if (PHONE.matches) { $nav.innerHTML = Object.entries(PTABS).map(([k, i]) => bt(k, i).replace('</button>', k === 'tasks' && td ? `<em aria-label="${td} due">${td}</em></button>` : '</button>')).join(''); $('more').innerHTML = ic('menu'); return; }
-  $nav.innerHTML = (WIDE.matches ? '<img class="lg" src="logo.png" alt="">' : '') + Object.entries(SUBS).map(([k, i]) => bt(k, i)).join('') + (WIDE.matches ? `<div class="gap"></div>${Object.entries(AREAS).map(([k, i]) => bt(k, i)).join('')}` : '');
+  $nav.innerHTML = (WIDE.matches ? '<img class="lg" src="logo-clear.png" alt="">' : '') + Object.entries(SUBS).map(([k, i]) => bt(k, i)).join('') + (WIDE.matches ? `<div class="gap"></div>${Object.entries(AREAS).map(([k, i]) => bt(k, i)).join('')}` : '');
   const n = WIDE.matches ? 0 : Object.keys(AREAS).reduce((t, k) => t + dueNow(k), 0); $('more').innerHTML = ic('menu') + (n ? `<em>${n}</em>` : ''); $('more').setAttribute('aria-label', n ? `Menu, ${n} tasks due` : 'Menu');
 }
 function renderPin(){
-  $root.innerHTML = `<form class="pin glass" id="pf" autocomplete="off"><img src="logo.png" alt="YOEC Extracurricular"><h1>YOEC Extracurricular</h1>
+  $root.innerHTML = `<form class="pin glass" id="pf" autocomplete="off"><img src="logo-clear.png" alt="YOEC Extracurricular"><h1>YOEC Extracurricular</h1>
     <div class="fld"><label for="pin">Your PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off"></div>
     ${S.err ? `<div class="err" role="alert">${esc(S.err)}</div>` : ''}<button class="b p" type="submit" id="go">Open</button></form>`;
   $('pin').focus();
@@ -542,7 +548,7 @@ function paintList(){
   $('seg').innerHTML = CATS.filter(([k]) => has(k)).map(([k, l]) => `<button type="button" data-t="${k}" aria-pressed="${tab === k}"><b>${count(k)}</b>${l}</button>`).join('');
   let list = base.filter(s => tab === 'all' || cat(s) === tab);
   const canText = tab === 'asked' || tab === 'waiting', nt = list.filter(s => isOpen(s) && !s.texted).length;
-  $('tools').innerHTML = `<select id="grp" aria-label="Group"><option value="">All groups</option>${names.map(n => `<option value="${esc(n)}"${n === S.grp ? ' selected' : ''}>${esc(short(n))}</option>`).join('')}</select>${canText ? `<button type="button" class="chipb" id="nt" aria-pressed="${S.notText}">Not texted ${nt}</button>` : ''}`;
+  $('tools').innerHTML = `<select id="grp" aria-label="Group"><option value="">All groups</option>${names.map(n => `<option value="${esc(n)}"${n === S.grp ? ' selected' : ''}>${esc(short(n))}</option>`).join('')}</select>${canText ? `<button type="button" class="chipb" id="nt" aria-pressed="${S.notText}">Not texted ${nt}</button>` : ''}<button type="button" class="b sgb" id="sgn">${ic('sheet')}Names sign</button>`; $('sgn').onclick = () => open({k:'sign'});
   $('grp').onchange = e => { S.grp = e.target.value; paintList(); }; if ($('nt')) $('nt').onclick = () => { S.notText = !S.notText; paintList(); };
   if (canText && S.notText && !words.length) list = list.filter(s => !s.texted);
   sortRows(list);
@@ -1055,7 +1061,7 @@ const STAGE = {
 const bySlot = ps => ps.flatMap(p => slots(p).map((s, i) => ({p, s, i}))).sort((a, b) => a.s.ev[0].d < b.s.ev[0].d ? -1 : 1);
 function printOut(ps){
   let e = $('print'); if (!e) { e = document.createElement('div'); e.id = 'print'; document.body.append(e); } const list = bySlot(ps); if (!list.length) return toast('Add dates in Google Calendar first');
-  e.innerHTML = `<div class="hd"><img src="logo.png" alt=""><span lang="he" dir="rtl">ב״ה</span></div><h1>${ps.length > 1 ? 'Groups Schedule' : esc(pname(ps[0]))}</h1>${list.map(({p, s, i}) => `<section><h2>${esc([pname(p), slotName(p, i)].filter(Boolean).join(', '))}</h2><p>${esc([nightsOf(s), timeOf(s), roomOf(s), val(p, 'teacher')].filter(Boolean).join(' · '))}<br>${esc(dates(p, s).map(wd).join(' · '))}</p><ol>${members(p, i).map(x => `<li>${esc(x.bochur)}</li>`).join('')}</ol></section>`).join('')}`;
+  e.innerHTML = `<div class="hd"><img src="logo-clear.png" alt=""><span lang="he" dir="rtl">ב״ה</span></div><h1>${ps.length > 1 ? 'Groups Schedule' : esc(pname(ps[0]))}</h1>${list.map(({p, s, i}) => `<section><h2>${esc([pname(p), slotName(p, i)].filter(Boolean).join(', '))}</h2><p>${esc([nightsOf(s), timeOf(s), roomOf(s), val(p, 'teacher')].filter(Boolean).join(' · '))}<br>${esc(dates(p, s).map(wd).join(' · '))}</p><ol>${members(p, i).map(x => `<li>${esc(x.bochur)}</li>`).join('')}</ol></section>`).join('')}`;
   setTimeout(() => window.print(), 60);
 }
 /* ================= Ideas: the shared trunk before groups branch off ================= */
@@ -1276,21 +1282,48 @@ function renderCalendar(){
     ${g.html ? `<div class="glass calw">${g.html}</div>` : `<div class="glass empty">${S.cal ? 'No classes yet. Add the dates in Google Calendar and they’ll show here.' : 'Google Calendar isn’t connected yet.'}</div>`}`;
   bindClass(m); m.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { S.round = b.dataset.r; store.set('yoecRound', S.round); renderCalendar(); }); $('cpdf').onclick = calPdf; paintAsk(); markSel();
 }
-async function calPdf(){ // from this week on: one 11 x 17 poster, for the boards
+function calPdf(){ // from this week on: one 11 x 17 poster, for the boards
   const t = today(), dow = d8(t).getDay(), g = calGrid(addD(t, dow > 4 ? 7 - dow : -dow)); if (!g.html) return toast('There are no upcoming classes to print');
-  let e = $('print'); if (!e) { e = document.createElement('div'); e.id = 'print'; document.body.append(e); }
   // the usual time is said once at the top; only a class at another time shows its own
   const cnt = {}; g.all.forEach(x => { const k = times(x.e); if (k) cnt[k] = (cnt[k] || 0) + 1; }); const usual = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0], same = Object.keys(cnt).length === 1;
   const row = Math.min(150, 598 / g.weeks.length), k = Math.min(1.35, row / (27 + g.n * 31)), days = g.all.map(x => x.d), m = d => dstr(d).replace(/^\w+, /, '');
   const on = d => g.all.filter(x => x.d === d), rest = d => on(d).length ? '' : offOn(d).join(', ');
   const cell = (d, i, w) => { const o = rest(d), joined = o && i && rest(w[i - 1]) === o; let span = 1; while (o && i + span < 5 && rest(w[i + span]) === o) span++;
     return `<td class="${o ? 'poff' : ''}${joined ? ' pjn' : ''}"><div class="pd"><b>${m(d)}</b><span lang="he" dir="rtl">${heb(d)}</span></div>${o ? joined ? '' : `<div class="pn" style="width:${span * 100}%">${esc(o)}</div>` : offOn(d).map(t => `<div class="pc"><b>${esc(t)}</b></div>`).join('') + on(d).map(x => { const q = [slotName(x.p, x.i), x.e.room, times(x.e) === usual ? '' : times(x.e)].filter(Boolean).join(' · '); return `<div class="pc" style="--a:${x.c[0]};--b:${x.c[1]}"><b>${esc(pname(x.p))}</b>${q ? `<span>${esc(q)}</span>` : ''}</div>`; }).join('')}</td>`; };
-  e.className = 'poster'; e.style.setProperty('--row', row.toFixed(1) + 'pt'); e.style.setProperty('--k', k.toFixed(3));
-  e.innerHTML = `<style>@page{size:17in 11in;margin:0}</style><div class="hd"><img src="logo.png" alt=""><div><h1>${S.round === 'all' ? 'Groups Calendar' : esc(S.round) + ' Calendar'}</h1><p>${m(days[0])} – ${m(days[days.length - 1])}${usual ? `<i>${same ? 'All classes' : 'Unless marked, classes are'} ${usual}</i>` : ''}</p></div><span lang="he" dir="rtl">ב״ה</span></div>
+  printPoster(`<div class="hd"><img src="logo-clear.png" alt=""><div><h1>${S.round === 'all' ? 'Groups Calendar' : esc(S.round) + ' Calendar'}</h1><p>${m(days[0])} – ${m(days[days.length - 1])}${usual ? `<i>${same ? 'All classes' : 'Unless marked, classes are'} ${usual}</i>` : ''}</p></div><span lang="he" dir="rtl">ב״ה</span></div>
     <table class="pt"><thead><tr>${DFULL.slice(0, 5).map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${g.weeks.map(w => `<tr>${w.map(cell).join('')}</tr>`).join('')}</tbody></table>
-    <div class="ft">Dates may change. <b>Keep an eye on the boards!</b></div>`;
+    <div class="ft">Dates may change. <b>Keep an eye on the boards!</b></div>`, `YOEC ${S.round === 'all' ? 'Groups' : S.round} Calendar`, {'--row':row.toFixed(1) + 'pt', '--k':k.toFixed(3)});
+}
+
+async function printPoster(html, title, vars){ // one 11 x 17 page, through the computer's own print window
+  let e = $('print'); if (!e) { e = document.createElement('div'); e.id = 'print'; document.body.append(e); }
+  e.className = 'poster'; e.removeAttribute('style'); Object.entries(vars).forEach(([k, v]) => e.style.setProperty(k, v)); e.innerHTML = '<style>@page{size:17in 11in;margin:0}</style>' + html;
   try { await Promise.all([document.fonts.load('700 20pt Quicksand'), e.querySelector('img').decode()]); } catch (x) {}
-  const old = document.title; document.title = `YOEC ${S.round === 'all' ? 'Groups' : S.round} Calendar`; const back = () => { document.title = old; e.className = ''; e.innerHTML = ''; removeEventListener('afterprint', back); }; addEventListener('afterprint', back); setTimeout(() => window.print(), 80);
+  const old = document.title; document.title = title; const back = () => { document.title = old; e.className = ''; e.innerHTML = ''; removeEventListener('afterprint', back); }; addEventListener('afterprint', back); setTimeout(() => window.print(), 80);
+}
+/* ---------- the names sign: a column for each group ---------- */
+const lastName = n => String(n).trim().split(/\s+/).pop(), byLast = (a, b) => lastName(a).localeCompare(lastName(b)) || a.localeCompare(b);
+const signGroups = () => plans().filter(p => p.stage >= 5 && paidIn(p).length).sort((a, b) => (a.stage > LAST) - (b.stage > LAST));
+const signOff = () => { try { return JSON.parse(store.get('yoecSign') || '{}'); } catch (x) { return {}; } }, signOn = p => { const v = signOff()[p.id]; return v === undefined ? p.stage <= LAST && inRound(p) : v; };
+function signCols(p, i){ // Group 1 and Group 2 each get a column; until anyone is placed, it's one column
+  const c = TINT[i % TINT.length], sl = slots(p), left = unplaced(p), all = paidIn(p), names = a => a.map(s => s.bochur).sort(byLast);
+  if (sl.length < 2 || left.length === all.length) return [{t:pname(p), l:'', c, n:names(all)}];
+  return [...sl.map((x, k) => ({t:pname(p), l:slotName(p, k), c, n:names(members(p, k))})), ...(left.length ? [{t:pname(p), l:'Group not set yet', c, n:names(left)}] : [])].filter(x => x.n.length);
+}
+SHEETS.sign = () => { const gs = signGroups(), split = p => slots(p).length > 1 ? unplaced(p).length : 0;
+  return {title:'Names sign', sub:'Choose the groups to put on it', body:`<div class="box">${gs.map(p => `<label class="sw"><span>${esc(pname(p))}<small>${bochurim(paidIn(p).length)}${split(p) ? `. ${split(p) === paidIn(p).length ? 'Not split into groups yet' : split(p) + ' not in a group yet'}` : slots(p).length > 1 ? `, in ${slots(p).length} groups` : ''}</small></span><input type="checkbox" role="switch" data-sg="${esc(p.id)}"${signOn(p) ? ' checked' : ''}></label>`).join('')}</div><button type="button" class="b p" id="sgo">${ic('sheet')}Save as PDF</button>`,
+    bind: el => { el.querySelectorAll('[data-sg]').forEach(b => b.onchange = () => store.set('yoecSign', JSON.stringify({...signOff(), [b.dataset.sg]:b.checked}))); $('sgo').onclick = signPdf; }}; };
+function signPdf(){
+  const on = signGroups().filter(signOn); if (!on.length) return toast('Choose at least one group');
+  const tint = calSet().map(g => g.p.id), free = on.filter(p => !tint.includes(p.id)).map(p => p.id), cols = on.flatMap(p => signCols(p, tint.includes(p.id) ? tint.indexOf(p.id) : tint.length + free.indexOf(p.id)));
+  const w = Math.min(290, (1144 - 12 * (cols.length - 1)) / cols.length), rows = Math.max(...cols.map(c => c.n.length)), row = Math.min(60, 576 / rows), all = cols.flatMap(c => c.n);
+  const cx = document.createElement('canvas').getContext('2d'), wide = (a, f) => { cx.font = f + ' 100px Inter, sans-serif'; return Math.max(1, ...a.map(n => cx.measureText(n).width)) / 100; }, inn = w - 26, first = n => n.trim().split(/\s+/).slice(0, -1).join(' ');
+  // one line if it can be read from the hallway; if not, everybody gets first name over last name
+  const one = Math.min(22, inn / wide(all, 650), row * .56), l2 = Math.min(19, inn / wide(all.map(lastName), 700), row * .42), f2 = Math.min(l2 * .8, inn / wide(all.map(first), 400)), two = one < 13.5 && l2 > one;
+  const hd = Math.min(17, inn / wide(cols.flatMap(c => c.t.split(/\s+(?!&)/)), 750)), who = S.round === 'all' ? 'Groups' : S.round + ' Groups', lab = cols.some(c => c.l);
+  printPoster(`<div class="hd"><img src="logo-clear.png" alt=""><div><h1>${esc(who)}</h1></div><span lang="he" dir="rtl">ב״ה</span></div>
+    <div class="sg" style="grid-template-columns:repeat(${cols.length},${w.toFixed(1)}pt)">${cols.map(c => `<section style="--a:${c.c[0]};--b:${c.c[1]}"><h2><span>${esc(c.t)}</span>${lab ? `<small>${esc(c.l) || ''}</small>` : ''}</h2><ul>${c.n.map(n => `<li>${two ? `<i>${esc(first(n))}</i><b>${esc(lastName(n))}</b>` : `<b>${esc(n)}</b>`}</li>`).join('')}</ul></section>`).join('')}</div>`,
+    `YOEC ${who}`, {'--row':row.toFixed(1) + 'pt', '--nb':(two ? l2 : one).toFixed(1) + 'pt', '--nf':f2.toFixed(1) + 'pt', '--sh':hd.toFixed(1) + 'pt', '--rows':rows});
 }
 
 
