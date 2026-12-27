@@ -216,6 +216,9 @@ span.dt{display:grid;place-items:center;min-height:38px;font-size:14px}.dt.pst1{
 .cal .td{background:#FDF6E1}.cal .td .cd{color:var(--gold-ink);font-weight:600}.cal .old{opacity:.55}
 .ce{display:block;width:100%;text-align:left;border:0;border-left:5px solid var(--a);background:var(--b);border-radius:9px;padding:7px 9px;margin-top:6px;font-size:13.5px;line-height:1.35;color:var(--ink)}
 .ce b{display:block;font-size:15px;color:var(--a);line-height:1.25}.ce i{display:block;font-style:normal;font-weight:600}.ce span{display:block}.ce:hover{filter:brightness(.97)}.ce[data-on]{box-shadow:0 0 0 3px var(--gold)}
+.askb{padding:14px 16px;display:grid;gap:12px}.askr{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-weight:600;font-size:16.5px;color:var(--green)}
+.askr select,.askr input{height:46px;border-radius:13px;border:1.5px solid rgba(62,92,67,.25);background:#fff;padding:0 12px;font-size:16px;font-weight:600;color:var(--ink);max-width:100%}.askr select{flex:0 1 320px}
+.askb .nts button{font-size:14px}.askb .nts [aria-pressed=true]{box-shadow:inset 0 0 0 2.5px var(--green)}
 
 /* ---------- groups: from idea to feedback ---------- */
 .two{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:5px;border-radius:18px}
@@ -1223,14 +1226,33 @@ function calGrid(from){
   const cell = d => `<td class="${d === today() ? 'td' : d < today() ? 'old' : ''}"><div class="cd"><span>${dstr(d)}</span><span lang="he" dir="rtl">${heb(d)}</span></div>${all.filter(x => x.d === d).map(x => `<button type="button" class="ce" data-cg="${esc(x.p.id)}" style="--a:${x.c[0]};--b:${x.c[1]}"><b>${esc(pname(x.p))}</b>${slotName(x.p, x.i) ? `<i>${esc(slotName(x.p, x.i))}</i>` : ''}<span>${esc([times(x.e), x.e.room].filter(Boolean).join(' · '))}</span></button>`).join('')}</td>`;
   return {all, off, html:weeks.length ? `<table class="cal"><thead><tr>${DFULL.slice(0, 5).map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${weeks.map(w => `<tr>${w.map(cell).join('')}</tr>`).join('')}</tbody></table>` : ''};
 }
+// "If I schedule this on a Tuesday, who has something else?"
+S.wg = ''; S.wn = '';
+function wouldClash(p, i, on){ // name -> [{what, dates}] from every other group's upcoming classes on the days that fit
+  const mine = i < 0 ? paidIn(p) : members(p, i), out = {}; plans().filter(q => q !== p && sched(q)).forEach(q => slots(q).forEach((x, k) => { const ds = dates(q, x).filter(d => d >= today() && on(d)); if (ds.length) members(q, k).filter(m => mine.some(z => who(z) === who(m))).forEach(m => (out[who(m)] = out[who(m)] || {n:m.bochur, w:[]}).w.push({t:[pname(q), slotName(q, k)].filter(Boolean).join(', '), ds})); }));
+  return Object.values(out).sort((a, b) => a.n.localeCompare(b.n));
+}
+const askGroups = () => plans().filter(p => p.stage >= 5 && p.stage <= 7 && paidIn(p).length).flatMap(p => slots(p).length > 1 ? slots(p).map((x, i) => ({k:p.id + '|' + i, p, i, n:pname(p) + ', ' + x.label})) : [{k:p.id + '|-1', p, i:-1, n:pname(p)}]);
+function askBox(){
+  const a = askGroups(), g = a.find(x => x.k === S.wg); let res = '';
+  if (g) {
+    const nights = [0,1,2,3,4].map(n => wouldClash(g.p, g.i, d => d8(d).getDay() === n).length), day = S.wn.length > 1, c = S.wn === '' ? null : wouldClash(g.p, g.i, day ? d => d === S.wn : d => d8(d).getDay() === +S.wn), label = day ? wd(S.wn) : S.wn === '' ? '' : DFULL[+S.wn] + 's';
+    const bad = c ? [...new Set(c.flatMap(x => x.w.flatMap(w => w.ds)))].sort() : [];
+    res = `<div class="nts">${nights.map((k, n) => `<button type="button" data-wn="${n}" class="${k ? 'bz' : ''}" aria-pressed="${S.wn === String(n)}"><b>${DN[n]}</b>${k ? bochurim(k) : 'No conflicts'}</button>`).join('')}</div>
+      ${c ? c.length ? `<div class="info red"><b>${label}: ${bochurim(c.length)} would have a conflict.</b>${c.map(x => `<br>${esc(x.n)}: ${esc(x.w.map(w => w.t + (day ? '' : ' (' + w.ds.map(dstr).join(', ') + ')')).join(' and '))}`).join('')}${!day && bad.length < 4 ? `<br><b>Any other ${DFULL[+S.wn]} is clear.</b>` : ''}</div>` : `<div class="calc"><b>${label}: no conflicts.</b> No one in ${esc(g.n)} has another group then.</div>` : '<div class="hint">Tap a night, or choose a date, to see who.</div>'}`;
+  }
+  return `<div class="askr"><label for="wg">Will it conflict if I schedule</label><select id="wg"><option value="">Choose a group</option>${a.map(x => `<option value="${esc(x.k)}"${x.k === S.wg ? ' selected' : ''}>${esc(x.n)}</option>`).join('')}</select>${g ? `<label for="wdt">on</label><input type="date" id="wdt" min="${today()}" value="${S.wn.length > 1 ? S.wn : ''}">` : ''}</div>${res}`;
+}
+function paintAsk(){ const b = $('askb'); if (!b) return; b.innerHTML = askBox(); $('wg').onchange = e => { S.wg = e.target.value; paintAsk(); }; if ($('wdt')) $('wdt').onchange = e => { S.wn = e.target.value; paintAsk(); }; b.querySelectorAll('[data-wn]').forEach(x => x.onclick = () => { S.wn = x.dataset.wn; paintAsk(); }); }
 const calName = () => S.round === 'all' ? 'Groups Schedule' : 'Groups Schedule: ' + S.round;
 const offNote = off => off.length ? `<div class="info">Not on the calendar, because it isn’t Sunday to Thursday: ${off.map(x => esc(pname(x.p)) + ' on ' + wd(x.d)).join(', ')}.</div>` : '';
 function renderCalendar(){
   const m = $('main'), g = calGrid(''), none = calSet().filter(x => !x.ses.length).map(x => pname(x.p)), cl = clashes(); m.dataset.sec = 'calendar';
   m.innerHTML = `<div class="tools" style="flex-wrap:wrap">${pills()}<button type="button" class="b p" id="cpdf" style="width:auto;margin-left:auto">${ic('sheet')}Save as PDF</button></div>
+    <section class="glass askb" id="askb"></section>
     ${none.length ? `<div class="info">No dates yet for ${esc(nice(none))}.</div>` : ''}${cl.length ? `<div class="info red"><b>${cl.length === 1 ? 'One conflict' : cl.length + ' conflicts'}</b>${cl.map(c => `<br>${esc(c.t)}`).join('')}</div>` : ''}${offNote(g.off)}
     ${g.html ? `<div class="glass calw">${g.html}</div>` : `<div class="glass empty">${S.cal ? 'No classes yet. Add the dates in Google Calendar and they’ll show here.' : 'Google Calendar isn’t connected yet.'}</div>`}`;
-  bindClass(m); m.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { S.round = b.dataset.r; store.set('yoecRound', S.round); renderCalendar(); }); $('cpdf').onclick = calPdf; markSel();
+  bindClass(m); m.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { S.round = b.dataset.r; store.set('yoecRound', S.round); renderCalendar(); }); $('cpdf').onclick = calPdf; paintAsk(); markSel();
 }
 function calPdf(){ // from this week on, one landscape page
   const t = today(), dow = d8(t).getDay(), g = calGrid(addD(t, dow > 4 ? 7 - dow : -dow)); if (!g.html) return toast('There are no upcoming classes to print');
