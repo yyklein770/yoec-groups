@@ -204,6 +204,9 @@ span.dt{display:grid;place-items:center;min-height:38px;font-size:14px}.dt.pst1{
 #new{white-space:nowrap;flex:none}
 .grip{border:0;background:none;width:48px;align-self:stretch;min-height:52px;display:grid;place-items:center;color:#9A927D;touch-action:none;cursor:grab;flex:none;padding:0}.drag{background:#FBEFCF;position:relative;z-index:2;box-shadow:0 8px 20px -10px rgba(47,71,51,.6)}.drag .grip{cursor:grabbing}
 .list+.list{margin-top:-2px}
+.no1{min-width:24px;color:#8A8270;font-size:14.5px;font-variant-numeric:tabular-nums;flex:none;text-align:right}
+.thd button{border:0;background:none;padding:6px 0;text-align:left;font-weight:600;font-size:14px;color:var(--green);white-space:nowrap}.thd button:hover{text-decoration:underline}.thd{align-items:center}
+.shh{padding:12px 16px 6px;font-weight:600;font-size:14.5px;color:var(--gold-ink);border-top:1px solid var(--line)}.shh:first-child{border-top:0}.shh+.item{border-top:0}
 .calw{padding:0;overflow-x:auto}
 .cal{width:100%;min-width:720px;border-collapse:separate;border-spacing:0;table-layout:fixed}
 .cal th{padding:13px 12px;text-align:left;font-weight:600;color:var(--green);font-size:16px;border-bottom:1px solid var(--line)}
@@ -338,10 +341,10 @@ dialog.tall{height:min(94vh,900px);height:min(94dvh,900px);max-height:none}
   main[data-sec=signups]{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   main[data-sec=signups]>*{grid-column:1/-1}main[data-sec=signups]>.search{grid-column:1}main[data-sec=signups]>.tools{grid-column:2;grid-row:2}
   main[data-sec=signups]>#alerts{grid-row:1}main[data-sec=signups]>.search{grid-row:2}
-  .item.w,.thd{display:grid;grid-template-columns:minmax(150px,1.3fr) 112px minmax(140px,1.1fr) 130px minmax(140px,1fr) minmax(140px,1fr) 18px;gap:14px;padding:9px 18px;min-height:52px;font-size:15.5px}
+  .item.w,.thd{display:grid;grid-template-columns:26px minmax(150px,1.3fr) 112px minmax(140px,1.1fr) 130px minmax(140px,1fr) minmax(140px,1fr) 18px;gap:14px;padding:9px 18px;min-height:52px;font-size:15.5px}
   .item.w .r{text-align:left;white-space:normal}.item.w .n{font-size:16px}.item.w>span{min-width:0;overflow-wrap:anywhere}
   .thd{min-height:0;font-weight:600;font-size:14px;color:var(--green);border-bottom:1px solid var(--line)}
-  body.side .item.w,body.side .thd{grid-template-columns:minmax(130px,1.3fr) 100px minmax(120px,1fr) 124px 18px}body.side .ph{display:none}
+  body.side .item.w,body.side .thd{grid-template-columns:26px minmax(130px,1.3fr) 100px minmax(120px,1fr) 124px 18px}body.side .ph{display:none}
   main[data-sec=money]{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
   main[data-sec=money]>.hero,main[data-sec=money]>h2,main[data-sec=money]>.list,main[data-sec=money]>.empty{grid-column:1/-1}
   main[data-sec=money]>#add{max-width:260px}
@@ -513,10 +516,12 @@ function renderSignups(){
       <div class="seg glass" id="seg" role="group" aria-label="Show"></div><div class="tools" id="tools"></div><div class="list glass" id="list"></div>`;
     const q = $('q'); q.value = S.q; q.oninput = () => { S.q = q.value; paintList(); }; $('qx').onclick = () => { S.q = q.value = ''; paintList(); q.focus(); };
     $('seg').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { S.tab = b.dataset.t; if (S.q) { S.q = $('q').value = ''; } paintList(); } };
-    $('list').onclick = e => { const b = e.target.closest('[data-id]'); if (b) open({k:'one', id:b.dataset.id}); };
+    $('list').onclick = e => { const h = e.target.closest('[data-so]'); if (h) { const k = h.dataset.so; S.sortUp = S.sort === k ? !S.sortUp : k !== 'date'; S.sort = k; return paintList(); } const b = e.target.closest('[data-id]'); if (b) open({k:'one', id:b.dataset.id}); };
   }
   paintList();
 }
+S.sort = 'date'; S.sortUp = false;
+function sortRows(a){ const nm = (x, y) => x.bochur.localeCompare(y.bochur), f = {date:(x, y) => x.date - y.date, name:nm, shiur:(x, y) => shiurN(x) - shiurN(y), group:(x, y) => String(x.group).localeCompare(String(y.group))}[S.sort], d = S.sortUp ? 1 : -1; return a.sort((x, y) => f(x, y) * d || nm(x, y)); }
 function paintList(){
   const d = S.data, words = S.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const names = [...new Set(d.signups.map(s => s.group))].filter(Boolean); if (S.grp && !names.includes(S.grp)) S.grp = '';
@@ -529,12 +534,12 @@ function paintList(){
   $('tools').innerHTML = `<select id="grp" aria-label="Group"><option value="">All groups</option>${names.map(n => `<option value="${esc(n)}"${n === S.grp ? ' selected' : ''}>${esc(short(n))}</option>`).join('')}</select>${canText ? `<button type="button" class="chipb" id="nt" aria-pressed="${S.notText}">Not texted ${nt}</button>` : ''}`;
   $('grp').onchange = e => { S.grp = e.target.value; paintList(); }; if ($('nt')) $('nt').onclick = () => { S.notText = !S.notText; paintList(); };
   if (canText && S.notText && !words.length) list = list.filter(s => !s.texted);
-  list.sort((a, b) => b.date - a.date);
+  sortRows(list);
   $('qx').hidden = !S.q;
   const wd = WIDE.matches, phn = (s, w) => { const c = s.cells.find(c => c.who === w); return `<span class="ph">${c ? esc(pretty(c.phone)) : ''}</span>`; };
-  $('list').innerHTML = list.length ? (wd ? `<div class="thd"><span>Name</span><span>Shiur</span><span>Group</span><span>Status</span><span class="ph">Father</span><span class="ph">Mother</span></div>` : '') + list.map(s => { const [t, c] = tab === 'all' && isOpen(s) && !isShut(s) ? [s.waitlist ? 'Waiting list' : 'Asked', 'wait'] : touch(s);
-    if (wd) return `<button type="button" class="item w" data-id="${esc(s.id)}"><span class="n">${esc(s.bochur)}</span><span>${esc(shiurL(s))}</span><span>${esc(short(s.group))}</span><span class="r ${c}">${esc(t)}</span>${phn(s, 'Father')}${phn(s, 'Mother')}${ic('next')}</button>`;
-    return `<button type="button" class="item" data-id="${esc(s.id)}"><span class="m"><span class="n" style="display:block">${esc(s.bochur)}</span><span class="d" style="display:block">${esc(shiurL(s))} · ${esc(short(s.group))}</span></span>${tab === 'paid' || tab === 'cancelled' ? '' : `<span class="r ${c}">${esc(t)}</span>`}${ic('next')}</button>`; }).join('')
+  $('list').innerHTML = list.length ? (wd ? `<div class="thd"><span></span>${[['name','Name'],['shiur','Shiur'],['group','Group'],['date','Status']].map(([k, l]) => `<button type="button" data-so="${k}" aria-pressed="${S.sort === k}">${l}${S.sort === k ? (S.sortUp ? ' ▴' : ' ▾') : ''}</button>`).join('')}<span class="ph">Father</span><span class="ph">Mother</span></div>` : '') + list.map((s, no) => { const [t, c] = tab === 'all' && isOpen(s) && !isShut(s) ? [s.waitlist ? 'Waiting list' : 'Asked', 'wait'] : touch(s);
+    if (wd) return `<button type="button" class="item w" data-id="${esc(s.id)}"><span class="no1">${no + 1}</span><span class="n">${esc(s.bochur)}</span><span>${esc(shiurL(s))}</span><span>${esc(short(s.group))}</span><span class="r ${c}">${esc(t)}</span>${phn(s, 'Father')}${phn(s, 'Mother')}${ic('next')}</button>`;
+    return `<button type="button" class="item" data-id="${esc(s.id)}"><span class="no1">${no + 1}</span><span class="m"><span class="n" style="display:block">${esc(s.bochur)}</span><span class="d" style="display:block">${esc(shiurL(s))} · ${esc(short(s.group))}</span></span>${tab === 'paid' || tab === 'cancelled' ? '' : `<span class="r ${c}">${esc(t)}</span>`}${ic('next')}</button>`; }).join('')
     : `<div class="empty">${S.q || S.grp || (canText && S.notText) ? 'No one matches. Try clearing the search or filters.' : 'No one here right now.'}</div>`;
   markSel(); const al = [];
   (d.locks || []).forEach(l => al.push(`<div class="alert glass">${ic('lock')}<div><b>${esc(l.name)}</b> is locked out of the iPad after 5 wrong emails.</div><button type="button" class="chipb" data-unlock="${esc(l.id)}">Unlock</button></div>`));
@@ -638,8 +643,8 @@ const SHEETS = {
   group: t => {
     const g = S.data.groups.find(x => x.id === t.id); if (!g) return null; const a = inGroup(g);
     const names = k => a.filter(s => cat(s) === k).sort((x, y) => shiurN(x) - shiurN(y) || String(x.bochur).localeCompare(String(y.bochur)));
-    const block = (k, l, list) => { const n = list || names(k); let last = null; return n.length ? `<div class="box"><div class="lab"><span>${l}</span><span>${n.length}</span></div>${n.map(s => { const h = shiurL(s), top = h !== last; last = h; const also = S.data.signups.filter(x => x.id !== s.id && x.bochur === s.bochur && x.shiur === s.shiur && x.status === 'Paid').map(x => short(x.group)).filter((x, i, a) => a.indexOf(x) === i);
-      return `${top && !(list && new Set(n.map(shiurL)).size === 1 && shiursIn(l).length) ? `<div class="k" style="padding:8px 16px 2px;font-size:14px;color:var(--gold-ink);font-weight:600">${esc(h)}</div>` : ''}<button type="button" class="item" style="min-height:50px;padding-block:8px;border-top:0" data-id="${esc(s.id)}"><span class="m"><span class="n" style="font-size:16px;display:block">${esc(s.bochur)}</span>${also.length ? `<span class="d" style="font-size:13.5px">Also in ${esc(nice(also))}</span>` : ''}</span>${k !== 'paid' && k !== 'closed' && k !== 'offered' ? `<span class="r ${touch(s)[1]}">${esc(touch(s)[0])}</span>` : ''}${ic('next')}</button>`; }).join('')}</div>` : ''; };
+    const block = (k, l, list) => { const n = list || names(k); let last = null; return n.length ? `<div class="box"><div class="lab"><span>${l}</span><span>${n.length}</span></div>${n.map((s, i) => { const h = shiurL(s), top = h !== last; last = h; const also = S.data.signups.filter(x => x.id !== s.id && x.bochur === s.bochur && x.shiur === s.shiur && x.status === 'Paid').map(x => short(x.group)).filter((x, i, a) => a.indexOf(x) === i);
+      return `${top && !(list && new Set(n.map(shiurL)).size === 1 && shiursIn(l).length) ? `<div class="k" style="padding:8px 16px 2px;font-size:14px;color:var(--gold-ink);font-weight:600">${esc(h)}</div>` : ''}<button type="button" class="item" style="min-height:50px;padding-block:8px;border-top:0" data-id="${esc(s.id)}"><span class="no1">${i + 1}</span><span class="m"><span class="n" style="font-size:16px;display:block">${esc(s.bochur)}</span>${also.length ? `<span class="d" style="font-size:13.5px">Also in ${esc(nice(also))}</span>` : ''}</span>${k !== 'paid' && k !== 'closed' && k !== 'offered' ? `<span class="r ${touch(s)[1]}">${esc(touch(s)[0])}</span>` : ''}${ic('next')}</button>`; }).join('')}</div>` : ''; };
     const paid = names('paid'), pl0 = plans().find(p => p.gid === g.id), src = pl0 && pl0.from && plans().find(p => p.gid === pl0.from), offered = src ? paidIn(src).filter(s => !a.some(x => who(x) === who(s))) : [], shut = shutGroups().has(g.name), sl = shut && pl0 ? slots(pl0) : [], no = names('closed');
     const body = shut ? (sl.length > 1 ? sl.map((x, i) => block('paid', esc(x.label), members(pl0, i))).join('') + block('paid', 'Not in a group yet', unplaced(pl0)) : block('paid', 'The group')) + (no.length ? `<details class="dns"><summary>${no.length} didn’t sign up</summary>${block('closed', 'Didn’t sign up')}</details>` : '') : block('paid', 'Paid') + block('waiting', 'Waiting list') + block('asked', 'Asked parents') + block('offered', 'Offered, not signed up yet', offered);
     return {title:esc(short(g.name)), sub:g.spots ? `${paid.length} of ${g.spots} spots filled` : `${paid.length} signed up, no limit`, body:`
@@ -1167,12 +1172,13 @@ function renderPhoneGroups(){
 }
 const people = () => { const o = {}; S.data.signups.filter(s => s.status !== 'Cancelled').forEach(s => (o[who(s)] = o[who(s)] || []).push(s)); return Object.entries(o).map(([k, a]) => ({k, a, s:a[0]})).sort((x, y) => x.s.bochur.localeCompare(y.s.bochur)); };
 function renderFind(){
-  const m = $('main'); if (m.dataset.sec !== 'find') { m.dataset.sec = 'find'; m.innerHTML = `<div class="search glass">${ic('search')}<input id="q" type="search" enterkeyhint="search" placeholder="Find a Bochur" aria-label="Find a Bochur" autocomplete="off"></div><div class="list glass" id="list"></div>`; $('q').value = S.q; $('q').oninput = () => { S.q = $('q').value; paintPeople(); }; $('list').onclick = e => { const b = e.target.closest('[data-w]'); if (b) open({k:'person', w:b.dataset.w}); }; }
+  const m = $('main'); if (m.dataset.sec !== 'find') { m.dataset.sec = 'find'; m.innerHTML = `<div class="search glass">${ic('search')}<input id="q" type="search" enterkeyhint="search" placeholder="Find a Bochur" aria-label="Find a Bochur" autocomplete="off"></div><div class="two glass" role="group" aria-label="Order"><button type="button" data-fs="name">By name</button><button type="button" data-fs="shiur">By Shiur</button></div><div class="list glass" id="list"></div>`; m.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { S.fs = b.dataset.fs; paintPeople(); }); $('q').value = S.q; $('q').oninput = () => { S.q = $('q').value; paintPeople(); }; $('list').onclick = e => { const b = e.target.closest('[data-w]'); if (b) open({k:'person', w:b.dataset.w}); }; }
   paintPeople();
 }
 function paintPeople(){
-  const w = S.q.trim().toLowerCase().split(/\s+/).filter(Boolean), a = people().filter(x => w.every(z => (x.s.bochur + ' ' + x.s.shiur).toLowerCase().includes(z)));
-  $('list').innerHTML = a.map(x => { const g = x.a.filter(s => s.status === 'Paid').map(s => short(s.group)); return `<button type="button" class="item" data-w="${esc(x.k)}"><span class="m"><span class="n" style="display:block">${esc(x.s.bochur)}</span><span class="d">${esc([shiurL(x.s), g.length ? nice(g) : ''].filter(Boolean).join(' · '))}</span></span>${ic('next')}</button>`; }).join('') || '<div class="empty">No one by that name has asked about a group.</div>';
+  const w = S.q.trim().toLowerCase().split(/\s+/).filter(Boolean), a = people().filter(x => w.every(z => (x.s.bochur + ' ' + x.s.shiur).toLowerCase().includes(z))), by = S.fs === 'shiur'; let last = ''; if (by) a.sort((x, y) => shiurN(x.s) - shiurN(y.s) || x.s.bochur.localeCompare(y.s.bochur));
+  document.querySelectorAll('[data-fs]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.fs === 'shiur') === by));
+  let no = 0; $('list').innerHTML = a.map(x => { const h = shiurL(x.s), top = by && h !== last; if (top) no = 0; last = h; no++; const g = x.a.filter(s => s.status === 'Paid').map(s => short(s.group)); return `${top ? `<div class="shh">${esc(h)}</div>` : ''}<button type="button" class="item" data-w="${esc(x.k)}"><span class="no1">${no}</span><span class="m"><span class="n" style="display:block">${esc(x.s.bochur)}</span><span class="d">${esc([by ? '' : h, g.length ? nice(g) : ''].filter(Boolean).join(' · '))}</span></span>${ic('next')}</button>`; }).join('') || '<div class="empty">No one by that name has asked about a group.</div>';
 }
 function renderAllTasks(){
   const m = $('main'); m.dataset.sec = 'tasks'; if (!S.areas.size) Object.keys(AREAS).filter(a => dueNow(a)).forEach(a => S.areas.add(a));
