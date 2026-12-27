@@ -1280,13 +1280,13 @@ function paintAsk(){ const b = $('askb'); if (!b) return; b.innerHTML = askBox()
 const offNote = off => off.length ? `<div class="info">Not on the calendar, because it isn’t Sunday to Thursday: ${off.map(x => esc(pname(x.p)) + ' on ' + wd(x.d)).join(', ')}.</div>` : '';
 function renderCalendar(){
   const m = $('main'), g = calGrid(''), none = calSet().filter(x => !x.ses.length).map(x => pname(x.p)), cl = clashes(); m.dataset.sec = 'calendar';
-  m.innerHTML = `<div class="tools" style="flex-wrap:wrap">${pills()}<button type="button" class="b p" id="cpdf" style="width:auto;margin-left:auto">${ic('sheet')}Save as PDF</button></div>
+  m.innerHTML = `<div class="tools" style="flex-wrap:wrap">${pills()}<button type="button" class="b p" id="cpdf" style="width:auto;margin-left:auto">${ic('sheet')}Save as PDF</button><button type="button" class="b" id="cpng" style="width:auto">${ic('sheet')}Save as PNG</button></div>
     <section class="glass askb" id="askb"></section>
     ${none.length ? `<div class="info">No dates yet for ${esc(nice(none))}.</div>` : ''}${cl.length ? `<div class="info red"><b>${cl.length === 1 ? 'One conflict' : cl.length + ' conflicts'}</b>${cl.map(c => `<br>${esc(c.t)}`).join('')}</div>` : ''}${offNote(g.off)}
     ${g.html ? `<div class="glass calw">${g.html}</div>` : `<div class="glass empty">${S.cal ? 'No classes yet. Add the dates in Google Calendar and they’ll show here.' : 'Google Calendar isn’t connected yet.'}</div>`}`;
-  bindClass(m); m.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { S.round = b.dataset.r; store.set('yoecRound', S.round); renderCalendar(); }); $('cpdf').onclick = calPdf; paintAsk(); markSel();
+  bindClass(m); m.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { S.round = b.dataset.r; store.set('yoecRound', S.round); renderCalendar(); }); $('cpdf').onclick = () => calPdf(); $('cpng').onclick = () => calPdf(true); paintAsk(); markSel();
 }
-function calPdf(){ // from this week on: one 11 x 17 poster, for the boards
+function calPdf(png){ // from this week on: one 11 x 17 poster, for the boards
   const t = today(), dow = d8(t).getDay(), g = calGrid(addD(t, dow > 4 ? 7 - dow : -dow)); if (!g.html) return toast('There are no upcoming classes to print');
   // the usual time is said once at the top; only a class at another time shows its own
   const cnt = {}; g.all.forEach(x => { const k = times(x.e); if (k) cnt[k] = (cnt[k] || 0) + 1; }); const usual = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0], same = Object.keys(cnt).length === 1;
@@ -1296,14 +1296,32 @@ function calPdf(){ // from this week on: one 11 x 17 poster, for the boards
     return `<td class="${o ? 'poff' : ''}${joined ? ' pjn' : ''}"><div class="pd"><b>${m(d)}</b><span lang="he" dir="rtl">${heb(d)}</span></div>${o ? joined ? '' : `<div class="pn" style="width:${span * 100}%">${esc(o)}</div>` : offOn(d).map(t => `<div class="pc"><b>${esc(t)}</b></div>`).join('') + on(d).map(x => { const q = [slotName(x.p, x.i), x.e.room, times(x.e) === usual ? '' : times(x.e)].filter(Boolean).join(' · '); return `<div class="pc" style="--a:${x.c[0]};--b:${x.c[1]}"><b>${esc(pname(x.p))}</b>${q ? `<span>${esc(q)}</span>` : ''}</div>`; }).join('')}</td>`; };
   printPoster(`<div class="hd"><img src="logo-clear.png" alt=""><div><h1>${S.round === 'all' ? 'Groups Calendar' : esc(S.round) + ' Calendar'}</h1><p>${m(days[0])} – ${m(days[days.length - 1])}${usual ? `<i>${same ? 'All classes' : 'Unless marked, classes are'} ${usual}</i>` : ''}</p></div><span lang="he" dir="rtl">ב״ה</span></div>
     <table class="pt"><thead><tr>${DFULL.slice(0, 5).map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${g.weeks.map(w => `<tr>${w.map(cell).join('')}</tr>`).join('')}</tbody></table>
-    <div class="ft">Dates may change. <b>Keep an eye on the boards!</b></div>`, `YOEC ${S.round === 'all' ? 'Groups' : S.round} Calendar`, {'--row':row.toFixed(1) + 'pt', '--k':k.toFixed(3)});
+    <div class="ft">Dates may change. <b>Keep an eye on the boards!</b></div>`, `YOEC ${S.round === 'all' ? 'Groups' : S.round} Calendar`, {'--row':row.toFixed(1) + 'pt', '--k':k.toFixed(3)}, png);
 }
 
-async function printPoster(html, title, vars){ // one 11 x 17 page, through the computer's own print window
+async function printPoster(html, title, vars, png){ // one 11 x 17 page, through the computer's own print window
+  if (png) return posterPng(html, title, vars);
   let e = $('print'); if (!e) { e = document.createElement('div'); e.id = 'print'; document.body.append(e); }
   e.className = 'poster'; e.removeAttribute('style'); Object.entries(vars).forEach(([k, v]) => e.style.setProperty(k, v)); e.innerHTML = '<style>@page{size:17in 11in;margin:0}</style>' + html;
   try { await Promise.all([document.fonts.load('700 20pt Quicksand'), e.querySelector('img').decode()]); } catch (x) {}
   const old = document.title; document.title = title; const back = () => { document.title = old; e.className = ''; e.innerHTML = ''; removeEventListener('afterprint', back); }; addEventListener('afterprint', back); setTimeout(() => window.print(), 80);
+}
+// the same sign as a picture: 3264 x 2112, drawn here in the browser, so no name leaves the computer
+const asData = u => fetch(u).then(r => r.blob()).then(b => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(b); }));
+async function posterPng(html, title, vars){
+  const W = 1632, H = 1056, X = 'http://www.w3.org/1999/xhtml', V = 'http://www.w3.org/2000/svg'; toast('Making the picture…');
+  try {
+    const [q6, q7, inter, logo] = await Promise.all(['quicksand-600.woff2', 'quicksand-700.woff2', 'inter.woff2', 'logo-clear.png'].map(asData));
+    const face = (n, w, d) => `@font-face{font-family:${n};font-weight:${w};src:url(${d}) format("woff2")}`;
+    let base = '', pr = ''; [...document.styleSheets].forEach(sh => { let rs = []; try { rs = [...sh.cssRules]; } catch (x) {} rs.forEach(x => { if (x.type === 1) base += x.cssText; else if (x.type === 4 && x.conditionText === 'print') [...x.cssRules].forEach(y => { if (/^#print/.test(y.selectorText || '')) pr += y.cssText; }); }); });
+    const svg = document.createElementNS(V, 'svg'), fo = document.createElementNS(V, 'foreignObject'), st = document.createElementNS(X, 'style'), box = document.createElementNS(X, 'div');
+    svg.setAttribute('width', W * 2); svg.setAttribute('height', H * 2); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); fo.setAttribute('width', W); fo.setAttribute('height', H);
+    st.textContent = face('Quicksand', 600, q6) + face('Quicksand', 700, q7) + face('Inter', '100 900', inter) + base + pr;
+    box.id = 'print'; box.className = 'poster'; Object.entries(vars).forEach(([k, v]) => box.style.setProperty(k, v)); box.innerHTML = html; box.querySelector('img').src = logo; fo.append(st, box); svg.append(fo);
+    const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg)); await im.decode(); await new Promise(z => setTimeout(z, 150)); // fonts inside the picture settle
+    const c = document.createElement('canvas'); c.width = W * 2; c.height = H * 2; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+    const b = await new Promise((ok, no) => c.toBlob(x => x ? ok(x) : no(), 'image/png')), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = title + '.png'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); toast('Saved to your downloads');
+  } catch (x) { toast('The picture didn’t work in this browser. Try Chrome, or save as PDF'); }
 }
 /* ---------- the names sign: a column for each group ---------- */
 const signGroups = () => plans().filter(p => p.stage >= 5 && paidIn(p).length).sort((a, b) => (a.stage > LAST) - (b.stage > LAST));
@@ -1314,9 +1332,9 @@ function signParts(p){ // Group 1 and Group 2 sit under one title; until anyone 
   return [...sl.map((x, k) => ({l:slotName(p, k), n:ppl(members(p, k))})), ...(left.length ? [{l:'Group not set yet', n:ppl(left)}] : [])].filter(x => x.n.length);
 }
 SHEETS.sign = () => { const gs = signGroups(), split = p => slots(p).length > 1 ? unplaced(p).length : 0;
-  return {title:'Names sign', sub:'Choose the groups to put on it', body:`<div class="box">${gs.map(p => `<label class="sw"><span>${esc(pname(p))}<small>${bochurim(paidIn(p).length)}${split(p) ? `. ${split(p) === paidIn(p).length ? 'Not split into groups yet' : split(p) + ' not in a group yet'}` : slots(p).length > 1 ? `, in ${slots(p).length} groups` : ''}</small></span><input type="checkbox" role="switch" data-sg="${esc(p.id)}"${signOn(p) ? ' checked' : ''}></label>`).join('')}</div><button type="button" class="b p" id="sgo">${ic('sheet')}Save as PDF</button>`,
-    bind: el => { el.querySelectorAll('[data-sg]').forEach(b => b.onchange = () => store.set('yoecSign', JSON.stringify({...signOff(), [b.dataset.sg]:b.checked}))); $('sgo').onclick = signPdf; }}; };
-async function signPdf(){
+  return {title:'Names sign', sub:'Choose the groups to put on it', body:`<div class="box">${gs.map(p => `<label class="sw"><span>${esc(pname(p))}<small>${bochurim(paidIn(p).length)}${split(p) ? `. ${split(p) === paidIn(p).length ? 'Not split into groups yet' : split(p) + ' not in a group yet'}` : slots(p).length > 1 ? `, in ${slots(p).length} groups` : ''}</small></span><input type="checkbox" role="switch" data-sg="${esc(p.id)}"${signOn(p) ? ' checked' : ''}></label>`).join('')}</div><button type="button" class="b p" id="sgo">${ic('sheet')}Save as PDF</button><button type="button" class="b" id="sgi">${ic('sheet')}Save as PNG</button>`,
+    bind: el => { el.querySelectorAll('[data-sg]').forEach(b => b.onchange = () => store.set('yoecSign', JSON.stringify({...signOff(), [b.dataset.sg]:b.checked}))); $('sgo').onclick = () => signPdf(); $('sgi').onclick = () => signPdf(true); }}; };
+async function signPdf(png){
   const on = signGroups().filter(signOn); if (!on.length) return toast('Choose at least one group');
   try { await Promise.all([document.fonts.load('700 20pt Quicksand'), document.fonts.load('600 20pt Quicksand')]); } catch (x) {}
   const tint = calSet().map(g => g.p.id), free = on.filter(p => !tint.includes(p.id)).map(p => p.id), cols = on.map(p => ({t:pname(p), c:TINT[(tint.includes(p.id) ? tint.indexOf(p.id) : tint.length + free.indexOf(p.id)) % TINT.length][0], ps:signParts(p)}));
@@ -1327,7 +1345,7 @@ async function signPdf(){
   const hd = Math.min(20, (w - 2) / wide(cols.flatMap(c => c.t.split(/\s+(?!&)/)))), who = S.round === 'all' ? 'Groups' : S.round + ' Groups', nb = t => esc(t).replace(/ (\d+)$/, '&nbsp;$1');
   printPoster(`<div class="hd"><img src="logo-clear.png" alt=""><div><h1>${esc(who)}</h1></div><span lang="he" dir="rtl">ב״ה</span></div>
     <div class="sg${side ? ' side' : ''}" style="grid-template-columns:repeat(${cols.length},${w.toFixed(1)}pt)">${cols.map(c => `<div class="sgc" style="--a:${c.c}"><h2>${nb(c.t)}</h2>${c.ps.map(x => `${x.l ? `<h3>${esc(x.l)}</h3>` : ''}<ul>${x.n.map(b => `<li><b>${esc(b.n)}</b><small>${esc(b.y)}</small></li>`).join('')}</ul>`).join('')}</div>`).join('')}</div>`,
-    `YOEC ${who}`, {'--row':row.toFixed(1) + 'pt', '--nb':f.toFixed(1) + 'pt', '--ny':Math.min(y, f * .8).toFixed(1) + 'pt', '--sh':hd.toFixed(1) + 'pt'});
+    `YOEC ${who}`, {'--row':row.toFixed(1) + 'pt', '--nb':f.toFixed(1) + 'pt', '--ny':Math.min(y, f * .8).toFixed(1) + 'pt', '--sh':hd.toFixed(1) + 'pt'}, png);
 }
 
 
