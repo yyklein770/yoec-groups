@@ -12,6 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
+@font-face{font-family:Quicksand;font-weight:600;font-display:swap;src:url(quicksand-600.woff2) format("woff2")}
 @font-face{font-family:Quicksand;font-weight:700;font-display:swap;src:url(quicksand-700.woff2) format("woff2")}
 @font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(inter.woff2) format("woff2")}
 :root{
@@ -379,10 +380,11 @@ dialog.tall{height:min(94vh,900px);height:min(94dvh,900px);max-height:none}
   #print .pd{display:flex;justify-content:space-between;font-size:calc(10.5pt*var(--k));line-height:1.3;color:#8A8675;margin:0 1pt calc(4pt*var(--k))}#print .pd b{font-weight:600;color:#4A4A3C}
   #print .pc{box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;height:calc(27.5pt*var(--k));margin-bottom:calc(4pt*var(--k));padding:0 9pt;border-radius:6pt;background:var(--b,#F1EDE2);white-space:nowrap;overflow:hidden;line-height:1.16}#print .pc b{font-size:calc(12pt*var(--k));font-weight:700;color:var(--a,#5C5340)}#print .pc span{font-size:calc(9.5pt*var(--k));color:#3A3A30}
   #print .pt .poff{background:#F7F3E8}#print .pt .pjn{border-left-color:#F7F3E8}#print .pn{position:absolute;left:0;top:calc(14pt*var(--k));bottom:0;display:grid;place-items:center;font:700 calc(16pt*var(--k))/1 Quicksand,Inter,sans-serif;color:#9A8F72;z-index:1}
-  #print .sg{display:grid;gap:12pt;justify-content:center}#print .sg section{all:unset;display:block;background:var(--b);border-radius:12pt;overflow:hidden;break-inside:avoid}
-  #print .sg h2{box-sizing:border-box;height:56pt;margin:0;padding:0 8pt;background:var(--a);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:700 var(--sh)/1.12 Quicksand,Inter,sans-serif}#print .sg h2 small{font-size:12.5pt;margin-top:3pt;font-weight:700;opacity:.92}#print .sg h2 small:empty{display:none}
-  #print .sg ul{list-style:none;margin:0;padding:4pt 13pt 8pt;height:calc(var(--row)*var(--rows) + 12pt)}#print .sg li{box-sizing:border-box;height:var(--row);display:flex;flex-direction:column;justify-content:center;white-space:nowrap;line-height:1.15;color:#2A2A20;border-top:.75pt solid rgba(60,60,40,.13)}#print .sg li:first-child{border-top:0}
-  #print .sg li b{font-size:var(--nb);font-weight:650}#print .sg li i{font-style:normal;font-size:var(--nf);color:#4A4A3C}
+  #print .sg{display:grid;gap:18pt;justify-content:center;font-family:Quicksand,Inter,sans-serif;padding-top:8pt}
+  #print .sg h2{box-sizing:border-box;height:56pt;margin:0 0 4pt;padding:0 0 8pt;border-bottom:5pt solid var(--a);color:var(--a);display:flex;align-items:flex-end;font:700 var(--sh)/1.1 Quicksand,Inter,sans-serif}
+  #print .sg h3{box-sizing:border-box;height:27pt;margin:0;padding:11pt 0 0;font:700 12.5pt/1 Quicksand,Inter,sans-serif;color:var(--a)}
+  #print .sg ul{list-style:none;margin:0;padding:0}#print .sg li{box-sizing:border-box;height:var(--row);display:flex;flex-direction:column;justify-content:center;white-space:nowrap;line-height:1.18;color:#26261E;border-bottom:.75pt solid #E4E1D8}#print .sg li:last-child{border-bottom:0}
+  #print .sg li b{font-size:var(--nb);font-weight:700}#print .sg li small{font-size:var(--ny);font-weight:600;color:#726F62}#print .sg.side li{flex-direction:row;justify-content:space-between;align-items:center}
   #print .ft{margin-top:auto;padding-top:6pt;text-align:center;color:#3E5C43;font:700 17pt/1.2 Quicksand,Inter,sans-serif}#print .ft b{color:#B5533F}
 }
 
@@ -538,7 +540,7 @@ function renderSignups(){
   paintList();
 }
 S.sort = 'date'; S.sortUp = false;
-function sortRows(a){ const nm = (x, y) => x.bochur.localeCompare(y.bochur), f = {date:(x, y) => x.date - y.date, name:nm, shiur:(x, y) => shiurN(x) - shiurN(y), group:(x, y) => String(x.group).localeCompare(String(y.group))}[S.sort], d = S.sortUp ? 1 : -1; return a.sort((x, y) => f(x, y) * d || nm(x, y)); }
+function sortRows(a){ const nm = (x, y) => x.bochur.localeCompare(y.bochur), f = {date:(x, y) => x.date - y.date, name:nm, shiur:(x, y) => shiurN(x) - shiurN(y), group:(x, y) => String(x.group).localeCompare(String(y.group))}[S.sort], d = S.sortUp ? 1 : -1; return a.sort((x, y) => f(x, y) * d || (S.sort === 'shiur' ? byLast(x.bochur, y.bochur) : nm(x, y))); }
 function paintList(){
   const d = S.data, words = S.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const names = [...new Set(d.signups.map(s => s.group))].filter(Boolean); if (S.grp && !names.includes(S.grp)) S.grp = '';
@@ -762,7 +764,9 @@ const infoOf = p => ((S.plan && S.plan.info) || []).find(i => i.id === p.gid) ||
 const val = (p, k) => p[k] !== undefined ? p[k] : (infoOf(p)[k] ?? '');
 const pname = p => short((grpOf(p) || p).name);
 const roundOf = p => p.round || (grpOf(p) ? 'Session 1' : 'Session 2');
-const paidIn = p => { const g = grpOf(p); return g ? inGroup(g).filter(s => cat(s) === 'paid').sort((a, b) => shiurN(a) - shiurN(b) || String(a.bochur).localeCompare(b.bochur)) : []; };
+// everywhere names are listed: Shiur first, then last name
+const lastName = n => String(n).trim().split(/\s+/).pop(), byLast = (a, b) => lastName(a).localeCompare(lastName(b)) || a.localeCompare(b), byShiur = (a, b) => shiurN(a) - shiurN(b) || byLast(String(a.bochur), String(b.bochur));
+const paidIn = p => { const g = grpOf(p); return g ? inGroup(g).filter(s => cat(s) === 'paid').sort(byShiur) : []; };
 /* ---- Google Calendar is in charge of dates; everything here is worked out from it ---- */
 const STOPW = /^(course|courses|group|groups|beginner|intermediate|advanced|intro|class|classes|and|the|building|basics|level|shiur|\d+)$/;
 const words = (t, all) => String(t || '').toLowerCase().split(/[^a-z\u05d0-\u05ea]+/).filter(w => w.length > 2 && (all || !STOPW.test(w)));
@@ -1302,28 +1306,28 @@ async function printPoster(html, title, vars){ // one 11 x 17 page, through the 
   const old = document.title; document.title = title; const back = () => { document.title = old; e.className = ''; e.innerHTML = ''; removeEventListener('afterprint', back); }; addEventListener('afterprint', back); setTimeout(() => window.print(), 80);
 }
 /* ---------- the names sign: a column for each group ---------- */
-const lastName = n => String(n).trim().split(/\s+/).pop(), byLast = (a, b) => lastName(a).localeCompare(lastName(b)) || a.localeCompare(b);
 const signGroups = () => plans().filter(p => p.stage >= 5 && paidIn(p).length).sort((a, b) => (a.stage > LAST) - (b.stage > LAST));
 const signOff = () => { try { return JSON.parse(store.get('yoecSign') || '{}'); } catch (x) { return {}; } }, signOn = p => { const v = signOff()[p.id]; return v === undefined ? p.stage <= LAST && inRound(p) : v; };
-function signCols(p, i){ // Group 1 and Group 2 each get a column; until anyone is placed, it's one column
-  const c = TINT[i % TINT.length], sl = slots(p), left = unplaced(p), all = paidIn(p), names = a => a.map(s => s.bochur).sort(byLast);
-  if (sl.length < 2 || left.length === all.length) return [{t:pname(p), l:'', c, n:names(all)}];
-  return [...sl.map((x, k) => ({t:pname(p), l:slotName(p, k), c, n:names(members(p, k))})), ...(left.length ? [{t:pname(p), l:'Group not set yet', c, n:names(left)}] : [])].filter(x => x.n.length);
+function signParts(p){ // Group 1 and Group 2 sit under one title; until anyone is placed, it's one list
+  const sl = slots(p), left = unplaced(p), all = paidIn(p), ppl = a => a.map(s => ({n:String(s.bochur).trim(), y:shiurL(s)}));
+  if (sl.length < 2 || left.length === all.length) return [{l:'', n:ppl(all)}];
+  return [...sl.map((x, k) => ({l:slotName(p, k), n:ppl(members(p, k))})), ...(left.length ? [{l:'Group not set yet', n:ppl(left)}] : [])].filter(x => x.n.length);
 }
 SHEETS.sign = () => { const gs = signGroups(), split = p => slots(p).length > 1 ? unplaced(p).length : 0;
   return {title:'Names sign', sub:'Choose the groups to put on it', body:`<div class="box">${gs.map(p => `<label class="sw"><span>${esc(pname(p))}<small>${bochurim(paidIn(p).length)}${split(p) ? `. ${split(p) === paidIn(p).length ? 'Not split into groups yet' : split(p) + ' not in a group yet'}` : slots(p).length > 1 ? `, in ${slots(p).length} groups` : ''}</small></span><input type="checkbox" role="switch" data-sg="${esc(p.id)}"${signOn(p) ? ' checked' : ''}></label>`).join('')}</div><button type="button" class="b p" id="sgo">${ic('sheet')}Save as PDF</button>`,
     bind: el => { el.querySelectorAll('[data-sg]').forEach(b => b.onchange = () => store.set('yoecSign', JSON.stringify({...signOff(), [b.dataset.sg]:b.checked}))); $('sgo').onclick = signPdf; }}; };
-function signPdf(){
+async function signPdf(){
   const on = signGroups().filter(signOn); if (!on.length) return toast('Choose at least one group');
-  const tint = calSet().map(g => g.p.id), free = on.filter(p => !tint.includes(p.id)).map(p => p.id), cols = on.flatMap(p => signCols(p, tint.includes(p.id) ? tint.indexOf(p.id) : tint.length + free.indexOf(p.id)));
-  const w = Math.min(290, (1144 - 12 * (cols.length - 1)) / cols.length), rows = Math.max(...cols.map(c => c.n.length)), row = Math.min(60, 576 / rows), all = cols.flatMap(c => c.n);
-  const cx = document.createElement('canvas').getContext('2d'), wide = (a, f) => { cx.font = f + ' 100px Inter, sans-serif'; return Math.max(1, ...a.map(n => cx.measureText(n).width)) / 100; }, inn = w - 26, first = n => n.trim().split(/\s+/).slice(0, -1).join(' ');
-  // one line if it can be read from the hallway; if not, everybody gets first name over last name
-  const one = Math.min(22, inn / wide(all, 650), row * .56), l2 = Math.min(19, inn / wide(all.map(lastName), 700), row * .42), f2 = Math.min(l2 * .8, inn / wide(all.map(first), 400)), two = one < 13.5 && l2 > one;
-  const hd = Math.min(17, inn / wide(cols.flatMap(c => c.t.split(/\s+(?!&)/)), 750)), who = S.round === 'all' ? 'Groups' : S.round + ' Groups', lab = cols.some(c => c.l);
+  try { await Promise.all([document.fonts.load('700 20pt Quicksand'), document.fonts.load('600 20pt Quicksand')]); } catch (x) {}
+  const tint = calSet().map(g => g.p.id), free = on.filter(p => !tint.includes(p.id)).map(p => p.id), cols = on.map(p => ({t:pname(p), c:TINT[(tint.includes(p.id) ? tint.indexOf(p.id) : tint.length + free.indexOf(p.id)) % TINT.length][0], ps:signParts(p)}));
+  const gap = 18, w = Math.min(250, (1137 - gap * (cols.length - 1)) / cols.length), all = cols.flatMap(c => c.ps.flatMap(x => x.n)), SUB = 27;
+  const cx = document.createElement('canvas').getContext('2d'), wide = a => { cx.font = '700 100px Quicksand, Inter, sans-serif'; return Math.max(1, ...a.map(n => cx.measureText(n).width)) / 100; };
+  // the longest list sets the height of a line for everybody, the longest name sets the size of the letters
+  const row = Math.min(48, ...cols.map(c => (548 - (c.ps[0].l ? c.ps.length * SUB : 0)) / c.ps.reduce((t, x) => t + x.n.length, 0))), side = row < 31, y = Math.min(12, row * (side ? .42 : .26)), f = side ? Math.min(row * .55, (w - 8) / wide(all.map(x => x.n + ' ' + x.y))) : Math.min(16, row * .345, (w - 2) / wide(all.map(x => x.n)));
+  const hd = Math.min(20, (w - 2) / wide(cols.flatMap(c => c.t.split(/\s+(?!&)/)))), who = S.round === 'all' ? 'Groups' : S.round + ' Groups', nb = t => esc(t).replace(/ (\d+)$/, '&nbsp;$1');
   printPoster(`<div class="hd"><img src="logo-clear.png" alt=""><div><h1>${esc(who)}</h1></div><span lang="he" dir="rtl">ב״ה</span></div>
-    <div class="sg" style="grid-template-columns:repeat(${cols.length},${w.toFixed(1)}pt)">${cols.map(c => `<section style="--a:${c.c[0]};--b:${c.c[1]}"><h2><span>${esc(c.t)}</span>${lab ? `<small>${esc(c.l) || ''}</small>` : ''}</h2><ul>${c.n.map(n => `<li>${two ? `<i>${esc(first(n))}</i><b>${esc(lastName(n))}</b>` : `<b>${esc(n)}</b>`}</li>`).join('')}</ul></section>`).join('')}</div>`,
-    `YOEC ${who}`, {'--row':row.toFixed(1) + 'pt', '--nb':(two ? l2 : one).toFixed(1) + 'pt', '--nf':f2.toFixed(1) + 'pt', '--sh':hd.toFixed(1) + 'pt', '--rows':rows});
+    <div class="sg${side ? ' side' : ''}" style="grid-template-columns:repeat(${cols.length},${w.toFixed(1)}pt)">${cols.map(c => `<div class="sgc" style="--a:${c.c}"><h2>${nb(c.t)}</h2>${c.ps.map(x => `${x.l ? `<h3>${esc(x.l)}</h3>` : ''}<ul>${x.n.map(b => `<li><b>${esc(b.n)}</b><small>${esc(b.y)}</small></li>`).join('')}</ul>`).join('')}</div>`).join('')}</div>`,
+    `YOEC ${who}`, {'--row':row.toFixed(1) + 'pt', '--nb':f.toFixed(1) + 'pt', '--ny':Math.min(y, f * .8).toFixed(1) + 'pt', '--sh':hd.toFixed(1) + 'pt'});
 }
 
 
