@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#F6F0E2">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Extracurricular">
+<meta name="apple-mobile-web-app-title" content="YOEC Extracurricular">
 <title>YOEC Extracurricular</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -47,7 +47,7 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
 @media (max-width:359px){.top{gap:8px}.top img{height:28px}.top h1{font-size:18px}.top .sync{font-size:12px}}
 
 /* bottom nav */
-.nav{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(400px,calc(100% - 32px));display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:5px;border-radius:22px;background:rgba(255,255,255,.94);border:1px solid var(--edge);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 14px 34px -12px rgba(47,71,51,.5)}
+.nav{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(400px,calc(100% - 32px));display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:5px;border-radius:22px;background:rgba(255,255,255,.94);border:1px solid var(--edge);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 14px 34px -12px rgba(47,71,51,.5)}
 .nav button{border:0;background:none;border-radius:17px;min-height:54px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:600;color:var(--muted)}
 .nav button[aria-current=page]{background:linear-gradient(160deg,#4F7556,#36523B);color:#fff}
 
@@ -202,6 +202,16 @@ span.dt{display:grid;place-items:center;min-height:38px;font-size:14px}.dt.pst1{
 .big1{margin:4px 4px -4px;font-size:21px;font-weight:600;color:var(--green);letter-spacing:-.01em}.dh{margin:4px 4px -8px;font-size:15px;color:var(--gold-ink)}
 .acc.glass .num svg{stroke-width:2;width:20px;height:20px}.in .list{box-shadow:none;border-color:var(--line)}
 #new{white-space:nowrap;flex:none}
+.grip{border:0;background:none;width:48px;align-self:stretch;min-height:52px;display:grid;place-items:center;color:#9A927D;touch-action:none;cursor:grab;flex:none;padding:0}.drag{background:#FBEFCF;position:relative;z-index:2;box-shadow:0 8px 20px -10px rgba(47,71,51,.6)}.drag .grip{cursor:grabbing}
+.list+.list{margin-top:-2px}
+.calw{padding:0;overflow-x:auto}
+.cal{width:100%;min-width:720px;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.cal th{padding:13px 12px;text-align:left;font-weight:600;color:var(--green);font-size:16px;border-bottom:1px solid var(--line)}
+.cal td{vertical-align:top;padding:9px 9px 11px;height:112px;border-bottom:1px solid var(--line)}.cal td+td,.cal th+th{border-left:1px solid var(--line)}.cal tr:last-child td{border-bottom:0}
+.cd{display:flex;justify-content:space-between;gap:6px;font-size:14px;color:var(--muted);margin-bottom:7px;white-space:nowrap}
+.cal .td{background:#FDF6E1}.cal .td .cd{color:var(--gold-ink);font-weight:600}.cal .old{opacity:.55}
+.ce{display:block;width:100%;text-align:left;border:0;border-left:5px solid var(--a);background:var(--b);border-radius:9px;padding:7px 9px;margin-top:6px;font-size:13.5px;line-height:1.35;color:var(--ink)}
+.ce b{display:block;font-size:15px;color:var(--a);line-height:1.25}.ce i{display:block;font-style:normal;font-weight:600}.ce span{display:block}.ce:hover{filter:brightness(.97)}.ce[data-on]{box-shadow:0 0 0 3px var(--gold)}
 
 /* ---------- groups: from idea to feedback ---------- */
 .two{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:5px;border-radius:18px}
@@ -346,6 +356,14 @@ dialog.tall{height:min(94vh,900px);height:min(94dvh,900px);max-height:none}
   #print img{height:.8in}#print h1{font-size:24pt;margin:8pt 0 2pt;color:#3E5C43}#print .hd{display:flex;justify-content:space-between;align-items:flex-start}
   #print section{break-inside:avoid;border:1.5pt solid #C9D4CA;border-radius:10pt;padding:10pt 14pt;margin-top:10pt}
   #print h2{font-size:15pt;margin:0;color:#3E5C43}#print p{margin:2pt 0 6pt}#print ol{columns:3;margin:0;padding-left:18pt}
+  #print.land{padding:.32in .38in;font-size:9.5pt;line-height:1.3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #print.land .hd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:8pt}#print.land .hd img{height:.68in}#print.land .hd h1{margin:0;font-size:23pt}#print.land .hd span{text-align:right;align-self:start;font-size:12pt}
+  #print .cal{min-width:0;border:1.2pt solid #3E5C43;border-radius:8pt;overflow:hidden}
+  #print .cal th{background:#3E5C43;color:#fff;font-size:12pt;padding:5pt 8pt;text-align:center}
+  #print .cal td{height:.82in;padding:4pt 5pt 5pt;border-color:#C9D4CA;opacity:1;background:#fff}#print .cal tr{break-inside:avoid}
+  #print .cd{font-size:10pt;color:#2A2A20;font-weight:600;margin-bottom:3pt}
+  #print .ce{padding:3pt 6pt;margin-top:3pt;font-size:9pt;border-left-width:4pt;border-radius:5pt;font-family:inherit}#print .ce b{font-size:10.5pt}#print .ce i{line-height:1.2}#print .ce span{white-space:nowrap}
+  #print.tight .cal td{height:.6in;padding:3pt 4pt}#print.tight .ce{padding:2pt 5pt;font-size:8.3pt;margin-top:2pt}#print.tight .ce b{font-size:9.5pt}#print.tight .hd img{height:.55in}
 }
 
 
@@ -373,6 +391,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const P = {
   idea:'<path d="M9 18h6M10 21h4M12 3a6.500 6.500 0 0 0-4 11.600c.7.600 1 1.200 1 2V17h6v-.4c0-.8.3-1.400 1-2A6.500 6.500 0 0 0 12 3z"/>',
   cal:'<rect x="4" y="5.500" width="16" height="15" rx="3"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/>',
+  grip:'<path d="M5 9h14M5 15h14"/>',
   menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
   dumb:'<path d="M7 6v12M17 6v12M4 9v6M20 9v6M7 12h10"/>', book:'<path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500V19.500"/>', sofa:'<path d="M5.500 11V8a3 3 0 0 1 3-3h7a3 3 0 0 1 3 3v3M3 12.500a2 2 0 0 1 4 0V14h10v-1.500a2 2 0 0 1 4 0V18H3zM6 18v2M18 18v2"/>',
   people:'<path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20"/><circle cx="9.5" cy="7.5" r="3.5"/><path d="M21 20v-1.5a4 4 0 0 0-3-3.8M15.5 4.2a3.5 3.5 0 0 1 0 6.6"/>',
@@ -403,7 +422,7 @@ const shutGroups = () => { if (!shutMemo) { shutMemo = new Set(plans().filter(p 
 const isShut = s => isOpen(s) && shutGroups().has(s.group);
 const cat = s => s.status === 'Paid' ? 'paid' : s.status === 'Cancelled' ? 'cancelled' : isShut(s) ? 'closed' : s.waitlist ? 'waiting' : 'asked';
 const CATS = [['asked','Asked'],['waiting','Waiting'],['paid','Paid'],['cancelled','Cancelled'],['all','All']];
-const TITLES = {ideas:'Ideas', groups:'Groups', signups:'Sign-ups', money:'Finances', gym:'Gym', library:'Library', lounge:'Lounge'}, AREAS = {gym:'dumb', library:'book', lounge:'sofa'}, SUBS = {ideas:'idea', groups:'grid', signups:'people', money:'money'};
+const TITLES = {ideas:'Ideas', groups:'Groups', signups:'Sign-ups', money:'Finances', gym:'Gym', library:'Library', lounge:'Lounge'}, AREAS = {gym:'dumb', library:'book', lounge:'sofa'}, SUBS = {ideas:'idea', groups:'grid', calendar:'cal', signups:'people', money:'money'};
 const byId = id => S.data.signups.find(s => s.id === id);
 
 let tT;
@@ -459,7 +478,7 @@ function render(){
     $nav.onclick = e => { const b = e.target.closest('[data-sec]'); if (b) goSec(b.dataset.sec); };
   }
   $('ttl').textContent = TITLES[S.sec]; paintSync(); paintNav(); $('main').classList.toggle('tl', !!AREAS[S.sec]);
-  ({today:renderToday, find:renderFind, tasks:renderAllTasks, gym:renderTasks, library:renderTasks, lounge:renderTasks, ideas:renderIdeas, signups:renderSignups, groups:renderGroups, money:renderMoney})[S.sec]();
+  ({calendar:renderCalendar, today:renderToday, find:renderFind, tasks:renderAllTasks, gym:renderTasks, library:renderTasks, lounge:renderTasks, ideas:renderIdeas, signups:renderSignups, groups:renderGroups, money:renderMoney})[S.sec]();
 }
 function goSec(k){ const same = S.sec === k; S.sec = k; if (S.stack.length) shutTo(S.stack.length); $('main').dataset.sec = ''; render(); scrollTo({top:0, behavior:same ? 'smooth' : 'auto'}); if (k === 'money') loadFin(); }
 function paintNav(){
@@ -470,7 +489,7 @@ function paintNav(){
   const n = WIDE.matches ? 0 : Object.keys(AREAS).reduce((t, k) => t + dueNow(k), 0); $('more').innerHTML = ic('menu') + (n ? `<em>${n}</em>` : ''); $('more').setAttribute('aria-label', n ? `Menu, ${n} tasks due` : 'Menu');
 }
 function renderPin(){
-  $root.innerHTML = `<form class="pin glass" id="pf" autocomplete="off"><img src="logo.png" alt="YOEC Extracurricular"><h1>Extracurricular</h1>
+  $root.innerHTML = `<form class="pin glass" id="pf" autocomplete="off"><img src="logo.png" alt="YOEC Extracurricular"><h1>YOEC Extracurricular</h1>
     <div class="fld"><label for="pin">Your PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off"></div>
     ${S.err ? `<div class="err" role="alert">${esc(S.err)}</div>` : ''}<button class="b p" type="submit" id="go">Open</button></form>`;
   $('pin').focus();
@@ -713,7 +732,7 @@ function plans(){
   const D = S.plan || {plans:[], info:[], feedback:[]}, used = new Set(D.plans.map(p => p.gid || p.id));
   const live = S.data.groups.filter(g => !used.has(g.id)).map(g => ({id:g.id, gid:g.id, name:g.name, stage:6, virtual:true}));
   D.virt = D.virt || {}; live.forEach((p, i) => live[i] = D.virt[p.id] || (D.virt[p.id] = p));
-  return [...live, ...D.plans].map(p => { if (!p.gid && S.data.groups.some(g => g.id === p.id)) p.gid = p.id; return p; });
+  return [...live, ...D.plans.filter(p => p.id[0] !== '_')].map(p => { if (!p.gid && S.data.groups.some(g => g.id === p.id)) p.gid = p.id; return p; });
 }
 const planOf = id => plans().find(p => p.id === id);
 const grpOf = p => p.gid && S.data.groups.find(g => g.id === p.gid);
@@ -801,20 +820,20 @@ const keepTrying = (fn, ...a) => call(fn, S.pin, ...a).catch(e => { if (/PIN|Too
 const notSaved = () => { S.failed = true; toast('That didn’t save. Check the internet and change it again.'); };
 function paintSaved(){ const t = S.saving ? 'Saving…' : S.failed ? 'Not saved' : S.everSaved ? 'All saved' : 'Saves by itself'; if (S.saving) { S.failed = false; S.everSaved = true; } document.querySelectorAll('.sv').forEach(x => { x.textContent = t; x.classList.toggle('bad', !S.saving && !!S.failed); }); }
 addEventListener('beforeunload', e => { if (S.saving) e.preventDefault(); });
-function loadCal(fresh){ return call('calData', S.pin, !!fresh).then(c => { memo = null; S.cal = c; store.set('yoecCal', JSON.stringify(c)); if (!S.data) return; if (S.sec === 'groups' || S.sec === 'today') renderGroups(); const t = S.stack[S.stack.length - 1]; if (t && ['flow','stage','person'].includes(t.k) && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName)) paintSheet(true); }).catch(() => {}); }
+function loadCal(fresh){ return call('calData', S.pin, !!fresh).then(c => { memo = null; S.cal = c; store.set('yoecCal', JSON.stringify(c)); if (!S.data) return; if (S.sec === 'calendar') renderCalendar(); if (S.sec === 'groups' || S.sec === 'today') renderGroups(); const t = S.stack[S.stack.length - 1]; if (t && ['flow','stage','person'].includes(t.k) && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName)) paintSheet(true); }).catch(() => {}); }
 function psave(p, patch, quiet){
   if (!S.planOk) { toast('Still loading your groups. Try again in a moment.'); loadPlan(); return Promise.resolve(); }
   memo = null; shutMemo = null; Object.assign(p, patch); if (p.virtual) { delete p.virtual; delete S.plan.virt[p.id]; S.plan.plans.push(p); patch = Object.assign({gid:p.gid, name:p.name, stage:p.stage}, patch); }
   S.saving++; keepPlan();
   chain = chain.then(() => keepTrying('planSave', p.id, patch)).catch(notSaved).finally(() => { S.saving--; paintSaved(); }); paintSaved();
   const t = S.stack[S.stack.length - 1], sub = $dlg.querySelector('.sh p'); if (t && t.k === 'flow' && t.tab === 'steps' && t.id === p.id && sub) sub.textContent = active(p).map(n => nextFor(p, n)).join(' · ');
-  if (S.sec === 'groups' || S.sec === 'today') renderGroups(); return chain;
+  if (S.sec === 'calendar') renderCalendar(); if (S.sec === 'groups' || S.sec === 'today') renderGroups(); return chain;
 }
 const keepPlan = () => { const {virt, ...d} = S.plan; store.set('yoecPlan', JSON.stringify(d)); };
 function loadPlan(){
   if (S.saving) return Promise.resolve();
   return call('planData', S.pin).then(d => { if (S.saving) return; const typing = $dlg.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName); if (typing) return;
-    d.tasks = d.tasks || []; S.plan = d; S.planOk = true; S.failed = false; paintSaved(); keepPlan(); if (S.data && (S.sec === 'groups' || S.sec === 'today')) renderGroups(); if (S.data && S.sec === 'ideas') renderIdeas(); if (S.data && (AREAS[S.sec] || S.sec === 'tasks')) render(); else if (S.data) paintNav(); const t = S.stack[S.stack.length - 1]; if (t && ['flow','stage','idea','person'].includes(t.k)) paintSheet(true); }).catch(() => { if (!S.plan) S.plan = {plans:[], feedback:[], info:[], tasks:[]}; });
+    d.tasks = d.tasks || []; S.plan = d; S.planOk = true; S.failed = false; paintSaved(); keepPlan(); if (S.data && S.sec === 'calendar') renderCalendar(); if (S.data && (S.sec === 'groups' || S.sec === 'today')) renderGroups(); if (S.data && S.sec === 'ideas') renderIdeas(); if (S.data && (AREAS[S.sec] || S.sec === 'tasks')) render(); else if (S.data) paintNav(); const t = S.stack[S.stack.length - 1]; if (t && ['flow','stage','idea','person'].includes(t.k)) paintSheet(true); }).catch(() => { if (!S.plan) S.plan = {plans:[], feedback:[], info:[], tasks:[]}; });
 }
 const copy = (t, msg) => (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast(msg), () => showCopy(t));
 const showCopy = t => open({k:'text', t});
@@ -1097,14 +1116,26 @@ function tsave(t, patch, msg, undo){
 }
 function tick(t){ const was = {due:t.due, done:t.done, last:t.last}, back = () => tsave(t, was, 'Undone');
   if (t.done) tsave(t, {done:''}, 'Back on the list'); else if (t.repeat) { const d = nextDue(t); tsave(t, {due:d, last:today()}, 'Done. Next: ' + dstr(d), back); } else tsave(t, {done:today(), last:today()}, 'Done', back); }
+// tasks without a date keep the order he drags them into
+const orderOf = a => (((S.plan && S.plan.plans.find(p => p.id === '_tasks')) || {}).checks || {})[a] || [];
+function saveOrder(a, ids){ let p = S.plan.plans.find(x => x.id === '_tasks'); if (!p) S.plan.plans.push(p = {id:'_tasks', name:'Order of tasks'}); psave(p, {name:p.name, checks:Object.assign({}, p.checks, {[a]:ids})}, true); }
+function dragRows(box, done){
+  const ids = () => [...box.querySelectorAll('[data-mv]')].map(r => r.dataset.mv);
+  box.querySelectorAll('.grip').forEach(h => { const row = h.closest('[data-mv]');
+    h.onpointerdown = e => { e.preventDefault(); row.classList.add('drag'); const was = ids().join();
+      const mv = v => { const o = [...box.querySelectorAll('[data-mv]')].filter(r => r !== row).find(r => { const b = r.getBoundingClientRect(); return v.clientY < b.top + b.height / 2; }); if (o ? row.nextElementSibling !== o : box.lastElementChild !== row) { box.insertBefore(row, o || null); } };
+      const end = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); row.classList.remove('drag'); if (ids().join() !== was) done(ids()); }; addEventListener('pointermove', mv); addEventListener('pointerup', end); addEventListener('pointercancel', end); };
+    h.onkeydown = e => { const up = e.key === 'ArrowUp', o = up ? row.previousElementSibling : e.key === 'ArrowDown' && row.nextElementSibling; if (!o) return; e.preventDefault(); if (up) box.insertBefore(row, o); else box.insertBefore(o, row); h.focus(); done(ids()); }; });
+}
 function renderTasks(){ const m = $('main'); if (m.dataset.sec !== S.sec) m.innerHTML = ''; m.dataset.sec = S.sec; taskList(m, S.sec); }
 function taskList(m, a){
-  const iq = 'tq_' + a, draft = $(iq) ? $(iq).value : '', all = tasksIn(a), todo = all.filter(t => !t.done).sort((x, y) => (x.due || '9') < (y.due || '9') ? -1 : 1), done = all.filter(t => t.done).sort((x, y) => x.done < y.done ? 1 : -1).slice(0, 15);
-  const row = t => `<div class="tr1"><button type="button" class="tk2 ${t.done ? 'd' : ''}" data-tk="${esc(t.id)}" aria-label="${t.done ? 'Not done' : 'Done'}: ${esc(t.title)}">${ic('check')}</button><button type="button" class="item" data-t1="${esc(t.id)}"><span class="m"><span class="n" style="display:block">${esc(t.title)}</span>${t.repeat || t.notes ? `<span class="d">${esc([t.repeat && REP[t.repeat], t.notes].filter(Boolean).join(' · '))}</span>` : ''}</span><span class="r ${t.done ? '' : t.due && t.due < today() ? 'bad' : t.due === today() ? 'wait' : ''}">${t.done ? 'Done ' + dstr(t.done) : dueText(t)}</span></button></div>`;
+  const iq = 'tq_' + a, draft = $(iq) ? $(iq).value : '', all = tasksIn(a), ord = orderOf(a), at = t => { const i = ord.indexOf(t.id); return i < 0 ? 1e4 : i; }, todo = all.filter(t => !t.done && t.due).sort((x, y) => x.due < y.due ? -1 : 1), free = all.filter(t => !t.done && !t.due).sort((x, y) => at(x) - at(y)), done = all.filter(t => t.done).sort((x, y) => x.done < y.done ? 1 : -1).slice(0, 15);
+  const row = (t, mv) => `<div class="tr1" ${mv === true ? `data-mv="${esc(t.id)}"` : ''}><button type="button" class="tk2 ${t.done ? 'd' : ''}" data-tk="${esc(t.id)}" aria-label="${t.done ? 'Not done' : 'Done'}: ${esc(t.title)}">${ic('check')}</button><button type="button" class="item" data-t1="${esc(t.id)}"><span class="m"><span class="n" style="display:block">${esc(t.title)}</span>${t.repeat || t.notes ? `<span class="d">${esc([t.repeat && REP[t.repeat], t.notes].filter(Boolean).join(' · '))}</span>` : ''}</span><span class="r ${t.done ? '' : t.due && t.due < today() ? 'bad' : t.due === today() ? 'wait' : ''}">${t.done ? 'Done ' + dstr(t.done) : dueText(t)}</span></button>${mv === true ? `<button type="button" class="grip" aria-label="Move ${esc(t.title)}. Use the up and down arrow keys">${ic('grip')}</button>` : ''}</div>`;
   m.innerHTML = `<form data-tf class="addr" autocomplete="off"><input id="${iq}" aria-label="New task" placeholder="Add a task" value="${esc(draft)}"><button class="b p" type="submit">Add</button></form>
-    ${todo.length ? `<div class="list glass">${todo.map(row).join('')}</div>` : `<div class="glass empty">Nothing to do. Add a task, or something that repeats, like a monthly meeting.</div>`}
-    ${done.length ? `<h2 class="sec">Done</h2><div class="list glass">${done.map(row).join('')}</div>` : ''}`;
+    ${todo.length ? `<div class="list glass">${todo.map(t => row(t)).join('')}</div>` : ''}${free.length ? `<div class="list glass" data-free>${free.map(t => row(t, free.length > 1)).join('')}</div>` : ''}${todo.length || free.length ? '' : `<div class="glass empty">Nothing to do. Add a task, or something that repeats, like a monthly meeting.</div>`}
+    ${done.length ? `<h2 class="sec">Done</h2><div class="list glass">${done.map(t => row(t)).join('')}</div>` : ''}`;
   m.querySelector('[data-tf]').onsubmit = e => { e.preventDefault(); const v = $(iq).value.trim(); if (!v) return $(iq).focus(); $(iq).value = ''; const t = {id:'t' + Date.now().toString(36), area:a, title:v, due:'', repeat:'', notes:'', done:'', last:''}; tsave(t, {}); if (S.plan.tasks.includes(t)) open({k:'task', id:t.id, isNew:1}); };
+  const fr = m.querySelector('[data-free]'); if (fr) dragRows(fr, ids => saveOrder(a, ids));
   m.querySelectorAll('[data-tk]').forEach(b => b.onclick = () => tick(tasksIn(a).find(t => t.id === b.dataset.tk))); m.querySelectorAll('[data-t1]').forEach(b => b.onclick = () => open({k:'task', id:b.dataset.t1}));
 }
 SHEETS.task = q => { const t = ((S.plan && S.plan.tasks) || []).find(x => x.id === q.id); if (!t) return null;
@@ -1158,6 +1189,38 @@ const PSHEETS = {
     return {title:esc(x.s.bochur), sub:esc(shiurL(x.s)), body:`${cells.length || em.length ? `<div class="box">${cells.map(c => `<div class="pr"><div class="m"><div class="k">${esc(c.who)}</div><div class="v">${esc(pretty(c.phone))}</div></div><a href="sms:+${tel(c.phone)}" aria-label="Text ${esc(c.who)}">${ic('chat')}</a><a href="tel:+${tel(c.phone)}" aria-label="Call ${esc(c.who)}">${ic('phone')}</a></div>`).join('')}${em.map(e => `<div class="pr"><div class="m"><div class="k">Email</div><div class="v">${esc(e)}</div></div><a href="mailto:${esc(e)}" aria-label="Write to ${esc(e)}">${ic('mail')}</a></div>`).join('')}</div>` : ''}
       <div class="box">${x.a.map(s => { const p = plans().find(p => (grpOf(p) || {}).name === s.group); return `<button type="button" class="item" ${p ? `data-cg="${esc(p.id)}"` : ''}><span class="m"><span class="n" style="display:block;font-size:16px">${esc(short(s.group))}</span><span class="d">${s.status === 'Paid' ? 'In the group' : isShut(s) ? 'Didn’t sign up' : s.waitlist ? 'On the waiting list' : 'Asked, not signed up yet'}</span></span>${ic('next')}</button>`; }).join('')}</div>`, bind:bindClass}; }
 };
+/* ================= Calendar: the whole session, Sunday to Thursday, and its PDF ================= */
+TITLES.calendar = 'Calendar';
+const TINT = [['#3E5C43','#E1ECE3'],['#B07A10','#FCEFCB'],['#A8452F','#F9E3DC'],['#2F6C80','#DCEDF2'],['#74508A','#EEE4F4'],['#5C6B1F','#EBF0D3'],['#8A5A3A','#F3E6DB'],['#44546E','#E3E8F0']];
+const gem = n => { let s = ''; [[400,'ת'],[300,'ש'],[200,'ר'],[100,'ק'],[90,'צ'],[80,'פ'],[70,'ע'],[60,'ס'],[50,'נ'],[40,'מ'],[30,'ל'],[20,'כ'],[10,'י'],[9,'ט'],[8,'ח'],[7,'ז'],[6,'ו'],[5,'ה'],[4,'ד'],[3,'ג'],[2,'ב'],[1,'א']].forEach(([v, c]) => { while (n >= v) { if (n === 15) { s += 'טו'; n = 0; } else if (n === 16) { s += 'טז'; n = 0; } else { s += c; n -= v; } } }); return s.length > 1 ? s.slice(0, -1) + '״' + s.slice(-1) : s + '׳'; };
+const hebF = new Intl.DateTimeFormat('he-u-ca-hebrew-nu-latn', {day:'numeric', month:'long'});
+const heb = d => { const p = hebF.formatToParts(d8(d)), v = t => p.find(x => x.type === t).value; return gem(+v('day')) + ' ' + v('month').replace(/^ב(?=טבת|שבט|אדר|ניסן|אייר|סיו|תמוז|אב|אלול|תשרי|חשו|מרח|כסל)/, ''); };
+function calSet(){ // this session's groups, plus anything else still running
+  const t = today(), ps = plans().filter(p => p.stage >= 5 && p.stage <= LAST && (inRound(p) && !sessionsOf(p).length || sessionsOf(p).some(x => x.d >= t)));
+  return ps.map((p, i) => ({p, c:TINT[i % TINT.length], ses:sessionsOf(p)}));
+}
+function calGrid(from){
+  const set = calSet(), all = set.flatMap(g => g.ses.map(x => ({...x, p:g.p, c:g.c}))).filter(x => !from || x.d >= from).sort((a, b) => a.d + a.e.from < b.d + b.e.from ? -1 : 1), off = all.filter(x => d8(x.d).getDay() > 4), weeks = [];
+  if (all.length) { let w = addD(all[0].d, -d8(all[0].d).getDay()); const end = all[all.length - 1].d; while (w <= end && weeks.length < 60) { weeks.push([0,1,2,3,4].map(i => addD(w, i))); w = addD(w, 7); } }
+  const cell = d => `<td class="${d === today() ? 'td' : d < today() ? 'old' : ''}"><div class="cd"><span>${dstr(d)}</span><span lang="he" dir="rtl">${heb(d)}</span></div>${all.filter(x => x.d === d).map(x => `<button type="button" class="ce" data-cg="${esc(x.p.id)}" style="--a:${x.c[0]};--b:${x.c[1]}"><b>${esc(pname(x.p))}</b>${slotName(x.p, x.i) ? `<i>${esc(slotName(x.p, x.i))}</i>` : ''}<span>${esc([times(x.e), x.e.room].filter(Boolean).join(' · '))}</span></button>`).join('')}</td>`;
+  return {all, off, html:weeks.length ? `<table class="cal"><thead><tr>${DFULL.slice(0, 5).map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${weeks.map(w => `<tr>${w.map(cell).join('')}</tr>`).join('')}</tbody></table>` : ''};
+}
+const calName = () => S.round === 'all' ? 'Groups Schedule' : 'Groups Schedule: ' + S.round;
+const offNote = off => off.length ? `<div class="info">Not on the calendar, because it isn’t Sunday to Thursday: ${off.map(x => esc(pname(x.p)) + ' on ' + wd(x.d)).join(', ')}.</div>` : '';
+function renderCalendar(){
+  const m = $('main'), g = calGrid(''), none = calSet().filter(x => !x.ses.length).map(x => pname(x.p)), cl = clashes(); m.dataset.sec = 'calendar';
+  m.innerHTML = `<div class="tools" style="flex-wrap:wrap">${pills()}<button type="button" class="b p" id="cpdf" style="width:auto;margin-left:auto">${ic('sheet')}Save as PDF</button></div>
+    ${none.length ? `<div class="info">No dates yet for ${esc(nice(none))}.</div>` : ''}${cl.length ? `<div class="info red"><b>${cl.length === 1 ? 'One conflict' : cl.length + ' conflicts'}</b>${cl.map(c => `<br>${esc(c.t)}`).join('')}</div>` : ''}${offNote(g.off)}
+    ${g.html ? `<div class="glass calw">${g.html}</div>` : `<div class="glass empty">${S.cal ? 'No classes yet. Add the dates in Google Calendar and they’ll show here.' : 'Google Calendar isn’t connected yet.'}</div>`}`;
+  bindClass(m); m.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { S.round = b.dataset.r; store.set('yoecRound', S.round); renderCalendar(); }); $('cpdf').onclick = calPdf; markSel();
+}
+function calPdf(){ // from this week on, one landscape page
+  const t = today(), dow = d8(t).getDay(), g = calGrid(addD(t, dow > 4 ? 7 - dow : -dow)); if (!g.html) return toast('There are no upcoming classes to print');
+  let e = $('print'); if (!e) { e = document.createElement('div'); e.id = 'print'; document.body.append(e); }
+  const n = (g.html.match(/<tr>/g) || []).length - 1, busiest = Math.max(...g.all.map(x => g.all.filter(y => y.d === x.d).length));
+  e.className = 'land' + (n > 6 || n * busiest > 12 ? ' tight' : ''); e.innerHTML = `<style>@page{size:letter landscape;margin:0}</style><div class="hd"><img src="logo.png" alt=""><h1>${esc(calName())}</h1><span lang="he" dir="rtl">ב״ה</span></div>${g.html}`;
+  const old = document.title; document.title = `YOEC ${calName().replace(':', '')}`; const back = () => { document.title = old; e.className = ''; e.innerHTML = ''; removeEventListener('afterprint', back); }; addEventListener('afterprint', back); setTimeout(() => window.print(), 80);
+}
 
 
 /* ---------- start: saved data first, then fresh ---------- */
