@@ -207,6 +207,7 @@ span.dt{display:grid;place-items:center;min-height:38px;font-size:14px}.dt.pst1{
 .no1{min-width:24px;color:#8A8270;font-size:14.5px;font-variant-numeric:tabular-nums;flex:none;text-align:right}
 .thd button{border:0;background:none;padding:6px 0;text-align:left;font-weight:600;font-size:14px;color:var(--green);white-space:nowrap}.thd button:hover{text-decoration:underline}.thd{align-items:center}
 .shh{padding:12px 16px 6px;font-weight:600;font-size:14.5px;color:var(--gold-ink);border-top:1px solid var(--line)}.shh:first-child{border-top:0}.shh+.item{border-top:0}
+.todo{width:12px;height:12px;border-radius:12px;box-shadow:inset 0 0 0 2.5px var(--red);flex:none}
 .calw{padding:0;overflow-x:auto}
 .cal{width:100%;min-width:720px;border-collapse:separate;border-spacing:0;table-layout:fixed}
 .cal th{padding:13px 12px;text-align:left;font-weight:600;color:var(--green);font-size:16px;border-bottom:1px solid var(--line)}
@@ -922,6 +923,18 @@ const MUSE = [['muse','Muse told the Bochurim all the dates'],['muse20','Muse ha
 const museOne = (p, k) => { const v = (p.checks || {})[k]; if (!v) return ''; const now = museKey(p); return now === '-' || v === now || v.endsWith(',' + now) ? 'ok' : 'changed'; };
 const museState = p => { const a = MUSE.map(([k]) => museOne(p, k)); return a.includes('changed') ? 'changed' : a.every(x => x === 'ok') ? 'ok' : ''; };
 const museBox = p => `<div class="fld"><span class="lb">Messages</span></div>${museState(p) === 'changed' ? '<div class="info red"><b>The dates changed.</b> Let Muse know, then tick these again.</div>' : ''}<div class="box">${MUSE.map(([k, l]) => `<label class="chk"><input type="checkbox" data-muok="${k}" ${museOne(p, k) === 'ok' ? 'checked' : ''}><span class="m">${l}</span></label>`).join('')}</div>`;
+// what's still open in a step; moving on with any of these asks first
+function missing(p, n){
+  const m = [], g = grpOf(p), a = g ? inGroup(g) : [], fam = (k, one, many) => k && m.push(k + ' ' + (k === 1 ? one : many));
+  if (n === 3) [['teacher','No teacher'],['sessions','Number of sessions isn’t set'],['starts','No start week'],['price','No price'],['description','No description']].forEach(([k, l]) => { if (!val(p, k) && !(k === 'starts' && infoOf(p).startsText)) m.push(l); });
+  if (n === 4) LAUNCH.forEach(([k, l]) => { if (!launched(p, k) && !(k === 'ipad' && p.from)) m.push(l + ' isn’t done'); });
+  if (n === 5) { const o = a.filter(isOpen), w = o.filter(s => s.waitlist).length; if (!g) m.push('It isn’t open for sign-ups yet'); fam(o.length - w, 'Bochur asked and hasn’t signed up', 'Bochurim asked and haven’t signed up'); fam(w, 'Bochur is still on the waiting list', 'Bochurim are still on the waiting list'); if (g && paidIn(p).length < minOf(p)) m.push(`Only ${bochurim(paidIn(p).length)} so far, and you wanted at least ${minOf(p)}`); }
+  if (n === 6) { const sl = slots(p), c = clashes().filter(x => x.ids.includes(p.id)); if (!sl.length) m.push('No dates in Google Calendar'); else { const few = need(p) ? sl.filter(x => x.ev.length < need(p)) : []; few.forEach(x => m.push(`${sl.length > 1 ? x.label + ': o' : 'O'}nly ${x.ev.length} of ${need(p)} dates are in`)); if (sl.some(x => x.ev.some(e => e.d >= today() && !e.room))) m.push('A class has no room'); if (sl.length > 1) fam(unplaced(p).length, 'Bochur isn’t in a group yet', 'Bochurim aren’t in a group yet'); c.forEach(x => m.push(x.t)); } MUSE.forEach(([k], i) => { if (museOne(p, k) !== 'ok') m.push(i ? 'Muse’s 20-minute reminder isn’t checked off' : 'Telling the Bochurim the dates isn’t checked off'); }); }
+  if (n === 7) { const z = sessionsOf(p), l = z.filter(x => x.d >= today()).length; if (!z.length) m.push('No dates in Google Calendar'); if (l) m.push(l === 1 ? '1 class is still coming up' : l + ' classes are still coming up'); }
+  if (n === 8) { const f = fbOf(p).length, t = paidIn(p).length; if (!p.fbOpen && !f) m.push('The feedback page was never opened'); else fam(t - f, 'Bochur hasn’t answered', 'Bochurim haven’t answered'); }
+  return m;
+}
+const sure = (list, go) => list.length ? open({k:'sure', list, go}) : go();
 const gcal = `<a class="b p" href="https://calendar.google.com/calendar/r" target="_blank" rel="noopener">Open Google Calendar</a>`;
 
 function stepBody(p, n){
@@ -979,6 +992,7 @@ function shutTo(n){ shut(); history.go(-n); }
 /* ---- sheets ---- */
 Object.assign(SHEETS, {
   text: t => ({title:'Copy this', body:`<div class="hint">Press and hold the text to copy it.</div><div class="msg" style="-webkit-user-select:text;user-select:text;max-height:none">${esc(t.t)}</div>`}),
+  sure: t => ({title:'Before you move on', sub:t.list.length === 1 ? 'One thing isn’t done' : t.list.length + ' things aren’t done', body:`<div class="box">${t.list.map(x => `<div class="nm"><span class="todo" aria-hidden="true"></span><div class="m">${esc(x)}</div></div>`).join('')}</div><button type="button" class="b p" id="sn">Go back and finish</button><button type="button" class="b" id="sy">Move on anyway</button>`, bind:() => { $('sn').onclick = close; $('sy').onclick = () => { close(); setTimeout(t.go, 90); }; }}),
   newg: () => ({title:'New group', sub:'For one that’s already decided', body:`<form id="ng" style="display:grid;gap:16px" autocomplete="off"><div class="fld"><label for="g0">Which Zeffy form?</label><select id="g0"><option value="">Looking on Zeffy…</option></select></div><div class="fld"><label for="g1">Name</label><input id="g1"></div>
       <div class="g2"><div class="fld"><label for="g2">Session</label><select id="g2">${ROUNDS.map(r => `<option${r === S.round ? ' selected' : ''}>${r}</option>`).join('')}</select></div><div class="fld"><label for="g3">Where is it up to?</label><select id="g3"><option value="5">Sign-ups open</option><option value="7">Already started</option><option value="3">Still planning</option></select></div></div>
       <div class="fld" id="gl" hidden><label for="g4">Zeffy link</label><input id="g4" inputmode="url" placeholder="https://www.zeffy.com/…"></div>
@@ -1003,8 +1017,8 @@ Object.assign(SHEETS, {
       return `<section class="acc${cur ? ' now' : ''}" ${op ? 'data-open' : ''}><button type="button" data-o="${n}" aria-expanded="${op}"><span class="num ${cur ? 'c' : dn ? 'd' : ''}">${dn ? ic('check') : SN(n)}</span><span class="m"><b>${s[0]}</b><span>${esc(summary(p, n) || s[1]).slice(0, 110)}</span></span>${ic('next')}</button>${op ? `<div class="in">${stepBody(p, n)}${main ? `<button type="button" class="b p" data-go="${n + 1}">${n === 5 ? 'Close sign-ups. On to Schedule' : n < LAST ? 'Done. On to ' + STEPS[n + 1][0] : 'Finish this group'}</button>` : cur ? `<button type="button" class="b p" data-also="${n}">${n === 5 ? 'Close sign-ups' : 'Done with this step'}</button>` : p.stage > LAST ? `<button type="button" class="b lt" data-go="${n}">Go back to this step</button>` : `<button type="button" class="b lt" data-also="${n}">${n === 5 && dn ? 'Reopen sign-ups' : ic('plus') + 'Do this at the same time'}</button><button type="button" class="b" data-go="${n}">${dn ? 'Go back to this step' : 'Skip ahead to this step'}</button>`}</div>` : ''}</section>`; }).join(''),
       bind: el => { bindTop(el); const again = () => paintSheet(true);
         el.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { const n = +b.dataset.o; t.o = t.o === n ? 0 : n; paintSheet(true); markSel(); const x = $dlg.querySelector('[data-open]'); if (x) x.scrollIntoView({block:'nearest'}); });
-        el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const was = p.stage, wa = p.also || [], n = +b.dataset.go; psave(p, {stage:n, also:n > LAST ? [] : wa.filter(x => x !== n)}, true); t.o = Math.min(n, LAST); paintSheet(); markSel(); const x = $dlg.querySelector('[data-open]'); if (x) x.scrollIntoView({block:'start'}); toast(n > LAST ? 'Finished!' : 'Now at ' + STEPS[n][0], () => { psave(p, {stage:was, also:wa}, true); t.o = was; paintSheet(); }); });
-        el.querySelectorAll('[data-also]').forEach(b => b.onclick = () => { const n = +b.dataset.also, a = p.also || [], has = a.includes(n); psave(p, {also:has ? a.filter(x => x !== n) : [...a, n]}, true); paintSheet(true); toast(has ? 'Done with ' + STEPS[n][0] : `Now working on ${nice(active(p).map(x => STEPS[x][0]))}`); });
+        el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const to = +b.dataset.go; sure(to > p.stage ? RUN.filter(k => k >= p.stage && k < to).flatMap(k => missing(p, k)) : [], () => { const was = p.stage, wa = p.also || [], n = +b.dataset.go; psave(p, {stage:n, also:n > LAST ? [] : wa.filter(x => x !== n)}, true); t.o = Math.min(n, LAST); paintSheet(); markSel(); const x = $dlg.querySelector('[data-open]'); if (x) x.scrollIntoView({block:'start'}); toast(n > LAST ? 'Finished!' : 'Now at ' + STEPS[n][0], () => { psave(p, {stage:was, also:wa}, true); t.o = was; paintSheet(); });  }); });
+        el.querySelectorAll('[data-also]').forEach(b => b.onclick = () => { const n = +b.dataset.also, a = p.also || [], has = a.includes(n); sure(has ? missing(p, n) : [], () => { psave(p, {also:has ? a.filter(x => x !== n) : [...a, n]}, true); paintSheet(true); toast(has ? 'Done with ' + STEPS[n][0] : `Now working on ${nice(active(p).map(x => STEPS[x][0]))}`);  }); });
         const o = el.querySelector('.in'); if (o) bindStep(o, p, t.o, again);
         if (!t.seen) { t.seen = 1; requestAnimationFrame(() => { const x = el.querySelector('[data-open]'); if (x && (t.o > FIRST || t.seen === 0)) el.scrollTop = x.offsetTop - el.offsetTop - 8 - (el.querySelector('.tabs3') ? 66 : 0); }); } }}; },
   stage: t => { const n = t.n, all = plans().filter(inRound), here = all.filter(p => active(p).includes(n)), past = all.filter(p => p.stage > n && p.stage <= LAST && !active(p).includes(n)), it = p => `<button type="button" class="item" data-p="${esc(p.id)}"><span class="m"><span class="n" style="display:block">${esc(pname(p))}</span><span class="d">${esc(active(p).includes(n) ? nextFor(p, n) : summary(p, n) || 'Nothing entered')}</span></span>${ic('next')}</button>`;
@@ -1048,6 +1062,10 @@ function addIdeas(text){
   names.forEach((n, i) => { const id = 'p' + Date.now().toString(36) + i, d = {name:n, stage:1, round:S.ir === 'all' ? 'Session 2' : S.ir}; const p = {id, ...d}; S.plan.plans.push(p); psave(p, d, true); }); if (names.length) toast('Added ' + nice(names)); return names.length;
 }
 function branch(p){ // enough interest: the idea becomes a group with its own page
+  const m = [], v = Number(p.votes) || 0; if (!answered(p, 'teacher')) m.push('No teacher yet'); else if (p.asked !== 'He said yes') m.push(`${p.teacher} hasn’t said yes`); if (!answered(p, 'price')) m.push('No price'); if (!v) m.push('No votes from the parents'); else if (v < minOf(p)) m.push(`${pl(v, 'vote')}, and you wanted at least ${minOf(p)}`);
+  sure(m, () => branchNow(p));
+}
+function branchNow(p){
   const was = p.stage; psave(p, {stage:3}, true); S.round = roundOf(p); store.set('yoecRound', S.round); if (S.stack.length) shutTo(S.stack.length);
   renderIdeas(); toast(pname(p) + ' is now a group', () => { psave(p, {stage:was}, true); renderIdeas(); });
 }
