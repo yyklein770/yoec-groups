@@ -1211,7 +1211,7 @@ const PSHEETS = {
       <div class="box">${x.a.map(s => { const p = plans().find(p => (grpOf(p) || {}).name === s.group); return `<button type="button" class="item" ${p ? `data-cg="${esc(p.id)}"` : ''}><span class="m"><span class="n" style="display:block;font-size:16px">${esc(short(s.group))}</span><span class="d">${s.status === 'Paid' ? 'In the group' : isShut(s) ? 'Didn’t sign up' : s.waitlist ? 'On the waiting list' : 'Asked, not signed up yet'}</span></span>${ic('next')}</button>`; }).join('')}</div>`, bind:bindClass}; }
 };
 /* ================= Calendar: the whole session, Sunday to Thursday, and its PDF ================= */
-TITLES.calendar = 'Calendar';
+TITLES.calendar = 'Schedule';
 const TINT = [['#3E5C43','#E1ECE3'],['#B07A10','#FCEFCB'],['#A8452F','#F9E3DC'],['#2F6C80','#DCEDF2'],['#74508A','#EEE4F4'],['#5C6B1F','#EBF0D3'],['#8A5A3A','#F3E6DB'],['#44546E','#E3E8F0']];
 const gem = n => { let s = ''; [[400,'ת'],[300,'ש'],[200,'ר'],[100,'ק'],[90,'צ'],[80,'פ'],[70,'ע'],[60,'ס'],[50,'נ'],[40,'מ'],[30,'ל'],[20,'כ'],[10,'י'],[9,'ט'],[8,'ח'],[7,'ז'],[6,'ו'],[5,'ה'],[4,'ד'],[3,'ג'],[2,'ב'],[1,'א']].forEach(([v, c]) => { while (n >= v) { if (n === 15) { s += 'טו'; n = 0; } else if (n === 16) { s += 'טז'; n = 0; } else { s += c; n -= v; } } }); return s.length > 1 ? s.slice(0, -1) + '״' + s.slice(-1) : s + '׳'; };
 const hebF = new Intl.DateTimeFormat('he-u-ca-hebrew-nu-latn', {day:'numeric', month:'long'});
