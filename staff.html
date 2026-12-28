@@ -229,6 +229,13 @@ span.dt{display:grid;place-items:center;min-height:38px;font-size:14px}.dt.pst1{
 
 .sw small{display:block;font-weight:400;font-size:14px;color:var(--muted);margin-top:2px}.tools .sgb{width:auto;min-height:44px;font-size:15px;flex:none;white-space:nowrap}
 
+.dl{padding:6px 18px}.dr{display:grid;grid-template-columns:minmax(200px,250px) minmax(0,1fr);gap:16px;align-items:center;width:100%;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;color:var(--ink)}.dr:first-child{border-top:0}
+.dg{border-left:5px solid var(--a);border-radius:4px;padding:2px 0 2px 12px;line-height:1.35}.dg b{display:block;font-size:16.5px;color:var(--a)}.dg i{display:block;font-style:normal;font-weight:600;font-size:14.5px}.dg small{display:block;font-size:14px;color:var(--muted)}
+.ds{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:8px}.ds>span{min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:11px;background:var(--b);line-height:1.3;text-align:center;overflow:hidden}.ds small{font-size:13px;color:#5C5A4C}.ds b{font-size:16.5px;font-weight:650}.ds em{font-style:normal;font-weight:600;font-size:12px;color:#A8452F}.ds .old{opacity:.5}.ds .now{box-shadow:inset 0 0 0 2px var(--gold)}.dr:hover .dg b{text-decoration:underline}.dr[data-on]{background:rgba(227,174,59,.1)}
+.cvs{margin-left:12px}
+@media (max-width:1000px){.dr{grid-template-columns:1fr;gap:10px}.ds{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.cvs{margin-left:0}}
+.cvb{display:flex;gap:8px;margin-left:auto}
+
 /* ---------- groups: from idea to feedback ---------- */
 .two{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:5px;border-radius:18px}
 .two button{border:0;background:none;border-radius:14px;min-height:44px;font-weight:600;font-size:15.5px;color:var(--muted)}
@@ -381,7 +388,11 @@ dialog.tall{height:min(94vh,900px);height:min(94dvh,900px);max-height:none}
   #print .pd{display:flex;justify-content:space-between;font-size:calc(10.5pt*var(--k));line-height:1.3;color:#8A8675;margin:0 1pt calc(4pt*var(--k))}#print .pd b{font-weight:600;color:#4A4A3C}
   #print .pc{box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;height:calc(27.5pt*var(--k));margin-bottom:calc(4pt*var(--k));padding:0 9pt;border-radius:6pt;background:var(--b,#F1EDE2);white-space:nowrap;overflow:hidden;line-height:1.16}#print .pc b{font-size:calc(12pt*var(--k));font-weight:700;color:var(--a,#5C5340)}#print .pc span{font-size:calc(9.5pt*var(--k));color:#3A3A30}
   #print .pt .poff{background:#F7F3E8}#print .pt .pjn{border-left-color:#F7F3E8}#print .pn{position:absolute;left:0;top:calc(14pt*var(--k));bottom:0;display:grid;place-items:center;font:700 calc(16pt*var(--k))/1 Quicksand,Inter,sans-serif;color:#9A8F72;z-index:1}
-  #print.poster.ltr{width:8.5in;height:11in;padding:.36in .41in .3in}#print.poster.ltr .hd{height:.86in;margin-bottom:.12in}#print.poster.ltr .hd img{height:.84in}#print.poster.ltr .hd h1{font-size:28pt;white-space:nowrap}#print.poster.ltr .hd p{font-size:12pt;margin-top:4pt;color:#726F62}
+  #print.poster.ltr{width:8.5in;height:10.98in;padding:.36in .41in .3in}#print.poster.ltr .hd{height:.86in;margin-bottom:.12in}#print.poster.ltr .hd img{height:.84in}#print.poster.ltr .hd h1{font-size:28pt;white-space:nowrap}#print.poster.ltr .hd p{font-size:12pt;margin-top:4pt;color:#726F62}
+  #print .dtr{box-sizing:border-box;display:grid;grid-template-columns:148pt minmax(0,1fr);gap:8pt;align-items:center;border-top:.75pt solid #DDD9CC;break-inside:avoid}#print .dtr:first-child{border-top:0}
+  #print .dtg{border-left:5pt solid var(--a);border-radius:3pt;padding:2pt 0 2pt 9pt;line-height:1.2}#print .dtg b{display:block;font:700 calc(13.5pt*var(--k))/1.12 Quicksand,Inter,sans-serif;color:var(--a)}#print .dtg span{display:block;white-space:nowrap;font-size:calc(10pt*var(--k));color:#4A4A3C;margin-top:1.5pt;line-height:1.15}
+  #print .dtg .dtl{font-weight:700;color:#26261E}
+  #print .dtd{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:5pt}#print .dtd>div{box-sizing:border-box;height:calc(46pt*var(--k));display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--b);border-radius:7pt;white-space:nowrap;line-height:1.18}#print .dtd small{font-size:calc(9.5pt*var(--k));color:#4A4A3C}#print .dtd b{font:700 calc(13.5pt*var(--k))/1.18 Quicksand,Inter,sans-serif;color:#26261E}#print .dtd em{font-style:normal;font-weight:600;font-size:calc(8pt*var(--k));color:#A8452F}
   #print .sg{display:grid;gap:18pt;justify-content:center;font-family:Quicksand,Inter,sans-serif;padding-top:8pt}
   #print .sg h2{box-sizing:border-box;height:56pt;margin:0 0 4pt;padding:0 0 8pt;border-bottom:5pt solid var(--a);color:var(--a);display:flex;align-items:flex-end;font:700 var(--sh)/1.1 Quicksand,Inter,sans-serif}
   #print .sg h3{box-sizing:border-box;height:27pt;margin:0;padding:11pt 0 0;font:700 12.5pt/1 Quicksand,Inter,sans-serif;color:var(--a)}
@@ -1280,13 +1291,34 @@ function askBox(){
 }
 function paintAsk(){ const b = $('askb'); if (!b) return; b.innerHTML = askBox(); $('wg').onchange = e => { S.wg = e.target.value; paintAsk(); }; if ($('wdt')) $('wdt').onchange = e => { S.wn = e.target.value; paintAsk(); }; b.querySelectorAll('[data-wn]').forEach(x => x.onclick = () => { S.wn = x.dataset.wn; paintAsk(); }); }
 const offNote = off => off.length ? `<div class="info">Not on the calendar, because it isn’t Sunday to Thursday: ${off.map(x => esc(pname(x.p)) + ' on ' + wd(x.d)).join(', ')}.</div>` : '';
+// the same dates, a line for each group: everything on the calendar for it, also what already passed
+S.cv = store.get('yoecCalView') === 'g' ? 'g' : 'c';
+function dateRows(){
+  const rows = calSet().flatMap(g => slots(g.p).map((x, i) => ({p:g.p, c:g.c, l:slotName(g.p, i), ev:x.ev.slice().sort((a, b) => a.d + a.from < b.d + b.from ? -1 : 1)}))).filter(x => x.ev.length);
+  const top = (a, f) => { const n = {}; a.forEach(e => { const k = f(e); if (k) n[k] = (n[k] || 0) + 1; }); return Object.keys(n).sort((x, y) => n[y] - n[x])[0] || ''; };
+  rows.forEach(x => { x.room = top(x.ev, e => e.room); x.time = top(x.ev, times); }); const usual = top(rows.flatMap(x => x.ev), times);
+  return {rows, usual, same:rows.every(x => x.ev.every(e => times(e) === usual)), cols:Math.min(7, Math.max(6, ...rows.map(x => x.ev.length)))};
+}
+const oddOne = (x, e) => [e.room !== x.room ? e.room || 'No room yet' : '', times(e) !== x.time ? times(e) : ''].filter(Boolean).join(', '); // only a date that's different says so
+const md = d => dstr(d).replace(/^\w+, /, '');
+function datesView(){
+  const g = dateRows(); if (!g.rows.length) return '';
+  return `<div class="glass dl" style="--c:${g.cols}">${g.rows.map(x => `<button type="button" class="dr" data-cg="${esc(x.p.id)}" style="--a:${x.c[0]};--b:${x.c[1]}"><span class="dg"><b>${esc(pname(x.p))}</b>${x.l ? `<i>${esc(x.l)}</i>` : ''}<small>${esc([x.time, x.room].filter(Boolean).join(' · '))}</small></span><span class="ds">${x.ev.map(e => `<span class="${e.d < today() ? 'old' : e.d === today() ? 'now' : ''}"><small>${DFULL[d8(e.d).getDay()] || wd(e.d).split(',')[0]}</small><b>${md(e.d)}</b>${oddOne(x, e) ? `<em>${esc(oddOne(x, e))}</em>` : ''}</span>`).join('')}</span></button>`).join('')}</div>`;
+}
+function datesPdf(png){ // one letter page
+  const g = dateRows(), who = S.round === 'all' ? 'Group' : S.round; if (!g.rows.length) return toast('There are no classes to print');
+  const lines = x => Math.ceil(x.ev.length / g.cols), one = Math.min(86, 604 / g.rows.reduce((t, x) => t + lines(x), 0)), k = Math.min(1.12, one / 66);
+  printPoster(`<div class="hd"><img src="logo-clear.png" alt=""><div><h1>${esc(who)} Dates</h1>${g.usual ? `<p>${g.same ? 'All classes' : 'Unless marked, classes are'} ${g.usual}</p>` : ''}</div><span lang="he" dir="rtl">ב״ה</span></div>
+    <div class="dtx" style="--c:${g.cols}">${g.rows.map(x => `<div class="dtr" style="--a:${x.c[0]};--b:${x.c[1]};height:${(one * lines(x)).toFixed(1)}pt"><div class="dtg"><b>${esc(pname(x.p))}</b>${x.l ? `<span class="dtl">${esc(x.l)}</span>` : ''}${x.room ? `<span>${esc(x.room)}</span>` : ''}${x.time !== g.usual ? `<span>${esc(x.time)}</span>` : ''}</div><div class="dtd">${x.ev.map(e => `<div><small>${wd(e.d).split(',')[0]}</small><b>${md(e.d)}</b>${oddOne(x, e) ? `<em>${esc(oddOne(x, e))}</em>` : ''}</div>`).join('')}</div></div>`).join('')}</div>
+    <div class="ft">Dates may change. <b>Keep an eye on the boards!</b></div>`, `YOEC ${who} Dates`, {'--k':k.toFixed(3)}, png, true);
+}
 function renderCalendar(){
   const m = $('main'), g = calGrid(''), none = calSet().filter(x => !x.ses.length).map(x => pname(x.p)), cl = clashes(); m.dataset.sec = 'calendar';
-  m.innerHTML = `<div class="tools" style="flex-wrap:wrap">${pills()}<button type="button" class="b p" id="cpdf" style="width:auto;margin-left:auto">${ic('sheet')}Save as PDF</button><button type="button" class="b" id="cpng" style="width:auto">${ic('sheet')}Save as PNG</button></div>
+  m.innerHTML = `<div class="tools" style="flex-wrap:wrap">${pills()}<div class="rds cvs" role="group" aria-label="View"><button type="button" data-cv="c" aria-pressed="${S.cv === 'c'}">Whole calendar</button><button type="button" data-cv="g" aria-pressed="${S.cv === 'g'}">By group</button></div><div class="cvb"><button type="button" class="b p" id="cpdf" style="width:auto">${ic('sheet')}Save as PDF</button><button type="button" class="b" id="cpng" style="width:auto">${ic('sheet')}Save as PNG</button></div></div>
     <section class="glass askb" id="askb"></section>
     ${none.length ? `<div class="info">No dates yet for ${esc(nice(none))}.</div>` : ''}${cl.length ? `<div class="info red"><b>${cl.length === 1 ? 'One conflict' : cl.length + ' conflicts'}</b>${cl.map(c => `<br>${esc(c.t)}`).join('')}</div>` : ''}${offNote(g.off)}
-    ${g.html ? `<div class="glass calw">${g.html}</div>` : `<div class="glass empty">${S.cal ? 'No classes yet. Add the dates in Google Calendar and they’ll show here.' : 'Google Calendar isn’t connected yet.'}</div>`}`;
-  bindClass(m); m.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { S.round = b.dataset.r; store.set('yoecRound', S.round); renderCalendar(); }); $('cpdf').onclick = () => calPdf(); $('cpng').onclick = () => calPdf(true); paintAsk(); markSel();
+    ${g.html ? S.cv === 'g' ? datesView() : `<div class="glass calw">${g.html}</div>` : `<div class="glass empty">${S.cal ? 'No classes yet. Add the dates in Google Calendar and they’ll show here.' : 'Google Calendar isn’t connected yet.'}</div>`}`;
+  bindClass(m); m.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { S.round = b.dataset.r; store.set('yoecRound', S.round); renderCalendar(); }); m.querySelectorAll('[data-cv]').forEach(b => b.onclick = () => { S.cv = b.dataset.cv; store.set('yoecCalView', S.cv); renderCalendar(); }); const save = S.cv === 'g' ? datesPdf : calPdf; $('cpdf').onclick = () => save(); $('cpng').onclick = () => save(true); paintAsk(); markSel();
 }
 function calPdf(png){ // from this week on: one 11 x 17 poster, for the boards
   const t = today(), dow = d8(t).getDay(), g = calGrid(addD(t, dow > 4 ? 7 - dow : -dow)); if (!g.html) return toast('There are no upcoming classes to print');
@@ -1301,10 +1333,10 @@ function calPdf(png){ // from this week on: one 11 x 17 poster, for the boards
     <div class="ft">Dates may change. <b>Keep an eye on the boards!</b></div>`, `YOEC ${S.round === 'all' ? 'Groups' : S.round} Calendar`, {'--row':row.toFixed(1) + 'pt', '--k':k.toFixed(3)}, png);
 }
 
-async function printPoster(html, title, vars, png){ // one 11 x 17 page, through the computer's own print window
-  if (png) return posterPng(html, title, vars);
+async function printPoster(html, title, vars, png, letter){ // one 11 x 17 page, or a letter page, through the computer's own print window
+  if (png) return posterPng(html, title, vars, letter);
   let e = $('print'); if (!e) { e = document.createElement('div'); e.id = 'print'; document.body.append(e); }
-  e.className = 'poster'; e.removeAttribute('style'); Object.entries(vars).forEach(([k, v]) => e.style.setProperty(k, v)); e.innerHTML = '<style>@page{size:17in 11in;margin:0}</style>' + html;
+  e.className = letter ? 'poster ltr' : 'poster'; e.removeAttribute('style'); Object.entries(vars).forEach(([k, v]) => e.style.setProperty(k, v)); e.innerHTML = `<style>@page{size:${letter ? '8.5in 11in' : '17in 11in'};margin:0}</style>` + html;
   try { await Promise.all([document.fonts.load('700 20pt Quicksand'), e.querySelector('img').decode()]); } catch (x) {}
   const old = document.title; document.title = title; const back = () => { document.title = old; e.className = ''; e.innerHTML = ''; removeEventListener('afterprint', back); }; addEventListener('afterprint', back); setTimeout(() => window.print(), 80);
 }
