@@ -235,6 +235,7 @@ span.dt{display:grid;place-items:center;min-height:38px;font-size:14px}.dt.pst1{
 .cvs{margin-left:12px}
 @media (max-width:1000px){.dr{grid-template-columns:1fr;gap:10px}.ds{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.cvs{margin-left:0}}
 .cvb{display:flex;gap:8px;margin-left:auto}
+.pay .item{border-bottom:1px solid var(--line)}.pay .big{font-weight:600}.pay .chk small{display:block;margin:0;color:var(--muted);font-weight:400;font-size:14px}
 
 /* ---------- groups: from idea to feedback ---------- */
 .two{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:5px;border-radius:18px}
@@ -474,7 +475,7 @@ function load(){
   const first = call('staffData', S.pin);
   return Promise.all([first, S.plan ? 0 : store.get('yoecPin') ? loadPlan() : first.then(loadPlan)]).then(([d]) => {
     S.syncing--; if (mark !== S.edits || S.pending.size) { paintSync(); return; } // a tap changed something meanwhile; the next refresh brings it
-    S.data = d; S.synced = Date.now(); store.set('yoecPin', S.pin); save(); render(); loadCal(S.freshCal); S.freshCal = false; if (S.stack.length) paintSheet(true);
+    S.data = d; S.synced = Date.now(); store.set('yoecPin', S.pin); save(); render(); loadCal(S.freshCal); S.freshCal = false; if (!S.finAt) loadFin(); if (S.stack.length) paintSheet(true);
   }).catch(e => {
     S.syncing--; const m = String(e && e.message || '');
     if (/PIN/.test(m)) { S.data = S.fin = S.plan = null; S.pin = ''; S.err = /Too many/.test(m) ? m : 'That PIN isn’t right. Try again.'; ['yoecPin','yoecStaffData','yoecPlan','yoecCal','yoecFin'].forEach(store.del); render(); return; }
@@ -484,10 +485,11 @@ function load(){
 }
 const save = () => store.set('yoecStaffData', JSON.stringify({t:S.synced, d:S.data}));
 function loadFin(){
-  return call('finData', S.pin).then(f => { S.fin = f; S.finErr = ''; store.set('yoecFin', JSON.stringify(f)); if (S.sec === 'money') render(); const t = S.stack[S.stack.length - 1]; if (t && t.k === 'mgroup') paintSheet(true); })
-    .catch(() => { if (!S.fin) { S.finErr = 'Couldn’t load the finances.'; if (S.sec === 'money') render(); } else toast('Couldn’t update the finances'); });
+  S.finAt = Date.now();
+  return call('finData', S.pin).then(f => { S.fin = f; S.finErr = ''; store.set('yoecFin', JSON.stringify(f)); if (S.sec === 'money') render(); const t = S.stack[S.stack.length - 1]; if (S.sec === 'groups') render(); if (t && (t.k === 'mgroup' || t.k === 'flow' && !($dlg.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && document.activeElement.type !== 'checkbox'))) paintSheet(true); })
+    .catch(() => { if (!S.fin) { S.finErr = 'Couldn’t load the finances.'; if (S.sec === 'money') render(); } else if (S.sec === 'money') toast('Couldn’t update the finances'); });
 }
-function refresh(){ load(); if (S.plan) loadPlan(); if (S.sec === 'money') loadFin(); }
+function refresh(){ load(); if (S.plan) loadPlan(); if (S.sec === 'money' || Date.now() - (S.finAt || 0) > 6e5) loadFin(); }
 function paintSync(){
   const el = $('sync'), b = $('ref'); if (!el) return;
   el.textContent = S.off ? 'Offline – showing saved data' : S.syncing ? 'Updating…' : S.synced ? 'Updated ' + ago(S.synced) : '';
@@ -587,6 +589,7 @@ const inGroup = g => S.data.signups.filter(s => s.group === g.name && s.status !
 /* ---------- finances ---------- */
 const sum = a => a.reduce((t, e) => t + (Number(e.amount) || 0), 0);
 const costsOf = gid => (S.fin.expenses || []).filter(e => e.gid === gid);
+const paidLine = e => { const p = e.type === 'Instructor pay' && plans().find(x => (x.gid || x.id) === e.gid); return p ? ckOk(p, e, 'ckg_') ? 'Check given' : ckOk(p, e, 'ckw_') ? 'Check written, not given yet' : 'Check not written yet' : ''; };
 const owedNow = () => (S.fin.owed || []).filter(o => !o.settled);
 const costBar = (i, c) => `<span class="bar${c > i ? ' over' : ' full'}"><i style="width:${c ? (c > i ? 100 : Math.max(3, c / i * 100)) : 0}%"></i></span>`;
 function renderMoney(){
@@ -694,7 +697,7 @@ const SHEETS = {
     const list = costsOf(t.id).slice().sort((a, b) => b.date - a.date), c = sum(list);
     return {title:esc(short(g.name)), sub:all ? 'Costs that aren’t for one group' : `${g.count} signed up${g.schol ? `, ${g.schol} on scholarship` : ''}`, body:`
       ${all ? '' : `<div class="box"><div class="lab" style="padding-block:12px"><span>Money in</span><span>${money(g.income)}</span></div><div class="lab" style="padding-block:12px;border-top:1px solid var(--line)"><span>Costs</span><span>${money(c)}</span></div><div class="lab" style="padding-block:12px;border-top:1px solid var(--line);font-size:18px"><span>${g.income - c < 0 ? 'Short by' : 'Left over'}</span><span class="${g.income - c < 0 ? 'bad' : ''}">${money(Math.abs(g.income - c))}</span></div></div>`}
-      ${list.length ? `<div class="box">${list.map(e => `<button type="button" class="item" data-e="${esc(e.id)}"><span class="m"><span class="n" style="display:block;font-size:16px">${esc(e.type)}</span><span class="d">${esc([e.note, e.date && DAY(e.date)].filter(Boolean).join(' · '))}</span></span><span class="big" style="font-weight:600">${money(e.amount)}</span>${ic('next')}</button>`).join('')}</div>` : '<div class="empty">No costs added yet.</div>'}
+      ${list.length ? `<div class="box">${list.map(e => `<button type="button" class="item" data-e="${esc(e.id)}"><span class="m"><span class="n" style="display:block;font-size:16px">${esc(e.type)}</span><span class="d">${esc([e.note, e.date && DAY(e.date), paidLine(e)].filter(Boolean).join(' · '))}</span></span><span class="big" style="font-weight:600">${money(e.amount)}</span>${ic('next')}</button>`).join('')}</div>` : '<div class="empty">No costs added yet.</div>'}
       <button type="button" class="b p" id="addc">${ic('plus')}Add a cost</button>`,
       bind: el => { $('addc').onclick = () => open({k:'cost', f:newCost(t.id)}); el.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { const e = S.fin.expenses.find(x => x.id === b.dataset.e); if (e) open({k:'cost', f:{id:e.id, gid:e.gid, type:e.type, amount:e.amount, note:e.note, date:e.date ? isoDay(e.date) : today()}}); }); }};
   },
@@ -836,12 +839,31 @@ const LAUNCH = [['zeffy','Zeffy sign-up page'],['ipad','Group is on the iPad'],[
 const launched = (p, k) => k === 'zeffy' ? !!val(p, 'link') : k === 'ipad' ? !!(grpOf(p) && grpOf(p).show) : !!(p.checks || {})[k];
 
 /* ---- the one thing each group needs next ---- */
+/* the teacher's check: the amount lives in Finances, the ticks live with the group */
+const payOf = p => S.fin ? (S.fin.expenses || []).filter(e => e.type === 'Instructor pay' && e.gid === (p.gid || p.id)) : [];
+const ckOf = (p, e, k) => { const v = (p.checks || {})[k + e.id]; if (!v) return null; const [a, d] = String(v).split('|'); return {a:Number(a), d, ok:Number(a) === Number(e.amount)}; }; // a tick counts only for the amount it was given for
+const ckOk = (p, e, k) => (ckOf(p, e, k) || {}).ok === true;
+const paySet = (p, e, k, on) => { const c = Object.assign({}, p.checks), v = e.amount + '|' + today(); if (on) { c[k + e.id] = v; if (k === 'ckg_' && !ckOk(p, e, 'ckw_')) c['ckw_' + e.id] = v; } else { c[k + e.id] = ''; if (k === 'ckw_') c['ckg_' + e.id] = ''; } return c; };
+function payNext(p){ // what's left to do about the check, or ''
+  if (!S.fin) return ''; const a = payOf(p), w = a.filter(e => !ckOk(p, e, 'ckw_')), g = a.filter(e => !ckOk(p, e, 'ckg_')), t = x => money(x.reduce((n, e) => n + (Number(e.amount) || 0), 0));
+  return !a.length ? /^Add the teacher/.test((p.checks || {}).hid7 || '') ? '' : 'Add the teacher’s pay in Finances' : w.length ? `Write the teacher’s check: ${t(w)}` : g.length ? `Give the teacher his check: ${t(g)}` : '';
+}
+const payDue = p => { const z = sessionsOf(p); return z.length && today() >= addD(z.map(x => x.d).sort().pop(), -3); }; // comes up from 3 days before the last class
+function payBox(p){
+  const a = payOf(p), who = val(p, 'teacher'), pay = Number(p.costPay) || 0; if (!S.fin) return '';
+  return `<div class="fld"><span class="lb">Teacher’s check</span></div>${a.map(e => { const w = ckOf(p, e, 'ckw_'), g = ckOf(p, e, 'ckg_'), old = [g, w].find(x => x && !x.ok), on = x => x && x.ok && x.d ? `<small>${wd(x.d)}</small>` : '';
+    return `${old ? `<div class="info red"><b>The amount changed from ${money(old.a)} to ${money(e.amount)}.</b> Fix the check, then tick these again.</div>` : ''}<div class="box pay"><button type="button" class="item" data-pay="${esc(e.id)}"><span class="m"><span class="n" style="display:block;font-size:16px">${esc(who || 'Teacher')}</span><span class="d">${esc(String(e.note || '').trim() || 'From Finances')}</span></span><span class="big">${money(e.amount)}</span>${ic('next')}</button>${[['ckw_', 'Check written', w], ['ckg_', 'Check given to him', g]].map(([k, l, x]) => `<label class="chk"><input type="checkbox" data-ck="${k}|${esc(e.id)}" ${x && x.ok ? 'checked' : ''}><span class="m">${l}${on(x)}</span></label>`).join('')}</div>`; }).join('') || `<div class="hint">His pay isn’t in Finances yet.</div>`}${a.length ? '' : `<button type="button" class="b" data-pay="">${ic('plus')}Add ${pay ? money(pay) : 'his pay'} to Finances</button>`}`;
+}
+function bindPay(el, p, again){
+  el.querySelectorAll('[data-ck]').forEach(i => i.onchange = () => { const [k, id] = i.dataset.ck.split('|'), e = payOf(p).find(x => x.id === id); if (e) psave(p, {checks:paySet(p, e, k, i.checked)}, true); again(); });
+  el.querySelectorAll('[data-pay]').forEach(b => b.onclick = () => { const e = payOf(p).find(x => x.id === b.dataset.pay); open({k:'cost', f:e ? {id:e.id, gid:e.gid, type:e.type, amount:e.amount, note:e.note, date:e.date ? isoDay(e.date) : today()} : {...newCost(p.gid || p.id), amount:Number(p.costPay) || ''}}); });
+}
 const noRoom = p => { const d = [...new Set(slots(p).flatMap(x => x.ev).filter(e => e.d >= today() && !e.room).map(e => e.d))].sort(); return d.length > 2 ? `${d.length} dates, starting ${wd(d[0])}` : d.map(wd).join(' and '); };
 // cleared by hand: stays away until the situation itself changes
 const cleared = (p, n) => (p.checks || {})['hid' + n] === nextFor(p, n);
 function clearIt(p, n){
-  const was = p.checks || {}, t = nextFor(p, n), c = Object.assign({}, was); if (/Muse/.test(t)) MUSE.forEach(([k]) => { c[k] = museKey(p); }); else c['hid' + n] = t;
-  psave(p, {checks:c}, true); toast(/Muse/.test(t) ? 'Both Muse boxes ticked' : 'Cleared', () => psave(p, {checks:was}, true));
+  const was = p.checks || {}, t = nextFor(p, n), c = Object.assign({}, was); const chk = /^(Write|Give) the teacher/.test(t); if (/Muse/.test(t)) MUSE.forEach(([k]) => { c[k] = museKey(p); }); else if (chk) payOf(p).forEach(e => { ['ckw_','ckg_'].forEach(k => { if (!ckOk(p, e, k)) c[k + e.id] = e.amount + '|' + today(); }); }); else c['hid' + n] = t;
+  psave(p, {checks:c}, true); toast(/Muse/.test(t) ? 'Both Muse boxes ticked' : chk ? 'Check marked as written and given' : 'Cleared', () => psave(p, {checks:was}, true));
 }
 function nextFor(p, n = p.stage){
   const a = grpOf(p) ? inGroup(grpOf(p)) : [];
@@ -853,7 +875,7 @@ function nextFor(p, n = p.stage){
     case 6: { const s = slots(p), c = clashes().filter(x => x.ids.includes(p.id)), un = s.length > 1 ? unplaced(p).length : 0;
       if (!s.length) return S.cal ? 'Add the dates in Google Calendar' : 'Waiting for Google Calendar';
       return un ? `Put ${pl(un, 'Bochur').replace('Bochurs', 'Bochurim')} in a group` : c.length ? `Fix ${pl(c.length, 'conflict')}` : need(p) && s.some(x => x.ev.length < need(p)) ? `Only ${Math.min(...s.map(x => x.ev.length))} of ${need(p)} dates are in` : s.some(x => x.ev.some(e => e.d >= today() && !e.room)) ? 'No room on ' + noRoom(p) : museState(p) === 'changed' ? 'Dates changed. Tell Muse' : !museState(p) ? 'Check the messages with Muse' : 'Schedule is ready'; }
-    case 7: { const z = sessionsOf(p), nx = z.find(x => x.d >= today()); return !z.length ? 'Add the dates in Google Calendar' : museState(p) === 'changed' ? 'Dates changed. Tell Muse' : museState(p) ? (nx ? 'Next session: ' + wd(nx.d) : 'All sessions done. Get feedback') : nx ? 'Check the messages with Muse' : 'All sessions done. Get feedback'; }
+    case 7: { const z = sessionsOf(p), nx = z.find(x => x.d >= today()); return !z.length ? 'Add the dates in Google Calendar' : museState(p) === 'changed' ? 'Dates changed. Tell Muse' : !museState(p) && nx ? 'Check the messages with Muse' : payDue(p) && payNext(p) ? payNext(p) : nx ? 'Next session: ' + wd(nx.d) : 'All sessions done. Get feedback'; }
     case 8: { const n = fbOf(p).length, t = paidIn(p).length; return !p.fbOpen && !n ? 'Open the feedback page' : `${n} of ${t} answered`; }
   } return 'Finished';
 }
@@ -974,7 +996,7 @@ function missing(p, n){
   if (n === 4) LAUNCH.forEach(([k, l]) => { if (!launched(p, k) && !(k === 'ipad' && p.from)) m.push(l + ' isn’t done'); });
   if (n === 5) { const o = a.filter(isOpen), w = o.filter(s => s.waitlist).length; if (!g) m.push('It isn’t open for sign-ups yet'); fam(o.length - w, 'Bochur asked and hasn’t signed up', 'Bochurim asked and haven’t signed up'); fam(w, 'Bochur is still on the waiting list', 'Bochurim are still on the waiting list'); if (g && paidIn(p).length < minOf(p)) m.push(`Only ${bochurim(paidIn(p).length)} so far, and you wanted at least ${minOf(p)}`); }
   if (n === 6) { const sl = slots(p), c = clashes().filter(x => x.ids.includes(p.id)); if (!sl.length) m.push('No dates in Google Calendar'); else { const few = need(p) ? sl.filter(x => x.ev.length < need(p)) : []; few.forEach(x => m.push(`${sl.length > 1 ? x.label + ': o' : 'O'}nly ${x.ev.length} of ${need(p)} dates are in`)); if (sl.some(x => x.ev.some(e => e.d >= today() && !e.room))) m.push('No room on ' + noRoom(p)); if (sl.length > 1) fam(unplaced(p).length, 'Bochur isn’t in a group yet', 'Bochurim aren’t in a group yet'); c.forEach(x => m.push(x.t)); } MUSE.forEach(([k], i) => { if (museOne(p, k) !== 'ok') m.push(i ? 'Muse’s 20-minute reminder isn’t checked off' : 'Telling the Bochurim the dates isn’t checked off'); }); }
-  if (n === 7) { const z = sessionsOf(p), l = z.filter(x => x.d >= today()).length; if (!z.length) m.push('No dates in Google Calendar'); if (l) m.push(l === 1 ? '1 class is still coming up' : l + ' classes are still coming up'); }
+  if (n === 7) { const z = sessionsOf(p), l = z.filter(x => x.d >= today()).length; if (!z.length) m.push('No dates in Google Calendar'); if (l) m.push(l === 1 ? '1 class is still coming up' : l + ' classes are still coming up'); const c = payOf(p), left = c.filter(e => !ckOk(p, e, 'ckg_')); if (S.fin && !c.length && payNext(p)) m.push('The teacher’s pay isn’t in Finances'); if (left.length) m.push(`The teacher’s check (${money(left.reduce((n, e) => n + (Number(e.amount) || 0), 0))}) isn’t marked as given`); }
   if (n === 8) { const f = fbOf(p).length, t = paidIn(p).length; if (!p.fbOpen && !f) m.push('The feedback page was never opened'); else fam(t - f, 'Bochur hasn’t answered', 'Bochurim haven’t answered'); }
   return m;
 }
@@ -999,7 +1021,7 @@ function stepBody(p, n){
     ${sl.length > 1 ? `<div class="fld"><span class="lb">Who’s in which group</span></div><div class="box">${paidIn(p).map(s => { const k = slotOf(p, s); return `<div class="nm"><div class="m">${esc(s.bochur)}<small>${esc(shiurL(s))}</small></div><div class="pick">${sl.map((x, i) => `<button type="button" data-as="${esc(s.id)}|${i}" aria-pressed="${k === i}" aria-label="${esc(x.label)}">${i + 1}</button>`).join('')}</div></div>`; }).join('') || '<div class="empty">No one paid yet.</div>'}</div>${unplaced(p).length ? '<button type="button" class="b lt" data-x="split">Split them for me</button><div class="hint">Keeps the groups even and avoids dates they already have another group.</div>' : ''}` : ''}
     ${few && paidIn(p).length ? `<div class="fld"><span class="lb">Which nights work</span></div><div class="nts">${nightLoad(p).map((b, i) => { const k = Object.keys(b).length; return `<button type="button" data-nt="${i}" class="${k ? 'bz' : ''}"><b>${DN[i]}</b>${k ? k + ' busy' : 'Free'}</button>`; }).join('')}</div><div class="hint" id="ntx">Tap a night to see who’s busy.</div>` : ''}
     ${sl.length ? museBox(p) : ''}${gcal}${sl.length ? pubBtns : ''}<details class="dns"><summary>From ${c ? esc(c.name) : 'no calendar'}. Wrong one?</summary><div class="fld"><label for="f_cal">Calendar</label><select id="f_cal" data-f="cal"><option value="">Find it by name</option>${S.cal.cals.map(z => `<option value="${esc(z.id)}"${p.cal === z.id ? ' selected' : ''}>${esc(z.name)}</option>`).join('')}</select></div></details>`; }
-  if (n === 7) { const z = sessionsOf(p); return z.length ? `<div class="box">${z.map(x => `<div class="nm" ${x.d < today() ? 'style="opacity:.6"' : ''}><div class="m">${wd(x.d)}<small>${[slotName(p, x.i), times(x.e), x.e.room].filter(Boolean).map(esc).join(' · ')}</small></div>${x.d < today() ? '<span class="ok">Done</span>' : x.d === today() ? '<span class="wait">Today</span>' : ''}</div>`).join('')}</div>` : '<div class="hint">Add the dates in Google Calendar and they’ll show here.</div>'; }
+  if (n === 7) { const z = sessionsOf(p); return (z.length ? `<div class="box">${z.map(x => `<div class="nm" ${x.d < today() ? 'style="opacity:.6"' : ''}><div class="m">${wd(x.d)}<small>${[slotName(p, x.i), times(x.e), x.e.room].filter(Boolean).map(esc).join(' · ')}</small></div>${x.d < today() ? '<span class="ok">Done</span>' : x.d === today() ? '<span class="wait">Today</span>' : ''}</div>`).join('')}</div>` : '<div class="hint">Add the dates in Google Calendar and they’ll show here.</div>') + payBox(p); }
   const f = fbOf(p), t = paidIn(p).length, cnt = (k, v) => f.filter(x => x[k] === v).length;
   return `${g ? `<label class="sw box" style="padding-inline:14px">Feedback page is open<input type="checkbox" role="switch" data-fb ${p.fbOpen ? 'checked' : ''}></label>` : ''}${p.fbOpen && p.fbKey ? `<a class="b p" href="${esc(fbLink(p))}" target="_blank" rel="noopener">Open the feedback page</a><button type="button" class="b" data-x="fblink">${ic('copy')}Copy the link for the iPad</button>` : ''}
     <div class="calc"><b>${f.length} of ${t} answered</b>${f.length ? `<br><span class="stars">${'★'.repeat(Math.round(avg(f)))}</span> ${avg(f).toFixed(1)} out of 5<br>Would do it again: ${cnt('again', 'Yes')} yes, ${cnt('again', 'Maybe')} maybe, ${cnt('again', 'No')} no<br>Level: ${cnt('level', 'Too easy')} too easy, ${cnt('level', 'Just right')} just right, ${cnt('level', 'Too hard')} too hard` : ''}</div>
@@ -1013,7 +1035,7 @@ function split(p){
   return as;
 }
 function bindStep(el, p, n, again){
-  const q = (s, f) => el.querySelectorAll(s).forEach(f); bindClash(el, again); bindPub(el, [p]);
+  const q = (s, f) => el.querySelectorAll(s).forEach(f); bindClash(el, again); bindPub(el, [p]); bindPay(el, p, again);
   q('[data-f]', i => i.onchange = () => { const k = i.dataset.f; let v = i.value.trim(); if (i.hasAttribute('data-num')) v = v === '' ? '' : amt(v); if (k === 'name' && !v) { i.value = p.name; return toast('It needs a name'); } psave(p, {[k]:v}); const l = el.querySelector('[data-live=money]'); if (l) l.innerHTML = money3(p); if (k === 'link' || k === 'cal') again(); });
 
   q('[data-c]', i => i.onchange = () => { const k = i.dataset.c; if (k === 'ipad') { const g = grpOf(p), v = i.checked; g.show = v; call('staffShowGroup', S.pin, g.id, v).then(() => { save(); toast(v ? 'Showing on the iPad' : 'Hidden from the iPad'); renderGroups(); }).catch(() => { g.show = !v; i.checked = !v; toast('That didn’t save. Try again.'); }); } else psave(p, {checks:Object.assign({}, p.checks, {[k]:i.checked})}); });
@@ -1246,7 +1268,7 @@ function renderAllTasks(){
 const PSHEETS = {
   flow: t => { const p = planOf(t.id); if (!p) return null; const g = grpOf(p), ses = sessionsOf(p); t.tab = t.tab === 'dates' ? 'dates' : 'names'; const n = t.tab === 'names' && g ? SHEETS.group({id:g.id}) : null;
     return {tall:1, title:esc(pname(p)), sub:headCount(p), body:`<div class="two box tabs3" role="group" aria-label="View">${[['names','Names'],['dates','Dates']].map(([k, l]) => `<button type="button" data-tb="${k}" aria-pressed="${t.tab === k}">${l}</button>`).join('')}</div>${t.tab === 'names' ? (n ? n.body : '<div class="empty">No sign-ups yet.</div>') : ses.length ? stepBody(p, 7) : '<div class="empty">No dates yet. Add them in Google Calendar.</div>'}`,
-      bind: el => { el.querySelectorAll('[data-tb]').forEach(b => b.onclick = () => { t.tab = b.dataset.tb; paintSheet(); }); if (n) { n.bind(el); const x = el.querySelector('#show'); if (x) x.closest('.box').remove(); } }}; },
+      bind: el => { el.querySelectorAll('[data-tb]').forEach(b => b.onclick = () => { t.tab = b.dataset.tb; paintSheet(); }); bindPay(el, p, () => paintSheet(true)); if (n) { n.bind(el); const x = el.querySelector('#show'); if (x) x.closest('.box').remove(); } }}; },
   one: t => { const s = byId(t.id); return s && PSHEETS.person({w:who(s)}); },
   person: t => { const x = people().find(z => z.k === t.w); if (!x) return null; const seen = {}, cells = x.a.flatMap(s => s.cells || []).filter(c => !seen[tel(c.phone)] && (seen[tel(c.phone)] = 1)), em = [...new Set(x.a.flatMap(s => s.emails || []))];
     return {title:esc(x.s.bochur), sub:esc(shiurL(x.s)), body:`${cells.length || em.length ? `<div class="box">${cells.map(c => `<div class="pr"><div class="m"><div class="k">${esc(c.who)}</div><div class="v">${esc(pretty(c.phone))}</div></div><a href="sms:+${tel(c.phone)}" aria-label="Text ${esc(c.who)}">${ic('chat')}</a><a href="tel:+${tel(c.phone)}" aria-label="Call ${esc(c.who)}">${ic('phone')}</a></div>`).join('')}${em.map(e => `<div class="pr"><div class="m"><div class="k">Email</div><div class="v">${esc(e)}</div></div><a href="mailto:${esc(e)}" aria-label="Write to ${esc(e)}">${ic('mail')}</a></div>`).join('')}</div>` : ''}
